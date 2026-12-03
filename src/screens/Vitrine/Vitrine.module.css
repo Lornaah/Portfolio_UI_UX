@@ -706,10 +706,6 @@
   .text:last-child {
     padding-bottom: 36px;
   }
-  /* Onglets latéraux : ils mordraient sur les textes */
-  .tab {
-    display: none;
-  }
   .projectArt {
     height: var(--art-m) !important;
     margin-top: calc(-1 * var(--art-up, 0cqw));
@@ -718,6 +714,13 @@
   .chip {
     position: static !important;
     margin: 18px 4cqw 0;
+  }
+  /* Bandeau qui mord sur le visuel, comme une étiquette d'affiche */
+  .chip.chipBite {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 4;
+    margin-top: -8cqw;
   }
   .text.heroText {
     position: absolute !important;
@@ -826,6 +829,20 @@
   }
   .text.heroText {
     top: 41cqw !important;
+  }
+  .tab {
+    padding: 10px 0;
+    font-size: 10px;
+    line-height: 20px;
+  }
+  .tab::before {
+    width: 5px;
+    height: 5px;
+    margin-bottom: 6px;
+  }
+  /* La pastille de tags est plus haute qu'au PC : le bandeau descend d'autant */
+  .bandNudge {
+    translate: 0 3.5cqw;
   }
   .pill.chip {
     flex-wrap: wrap;

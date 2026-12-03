@@ -71,7 +71,7 @@ function WaveMotif({ wave, fill, className, style }: { wave: Wave; fill: 'ink' |
 
 function Tab({ label, side, top }: { label: string; side: 'left' | 'right'; top: number }) {
   return (
-    <div className={cx(styles.tab, side === 'right' ? styles.tabRight : styles.tabLeft, styles.desktopOnly)} style={{ top: `${top}cqw` }}>
+    <div className={cx(styles.tab, side === 'right' ? styles.tabRight : styles.tabLeft)} style={{ top: `${top}cqw` }}>
       {label}
     </div>
   );
@@ -178,7 +178,7 @@ export function VitrineScreen() {
         <main>
           {/* ── 01 · MT Pilates ── */}
           <section className={cx(styles.block, styles.project)} id="realisations" aria-label={pilates.name}>
-            <div className={cx(styles.art, styles.projectArt)} style={{ height: '127.5cqw', '--art-m': '112cqw' } as CSSProperties}>
+            <div className={cx(styles.art, styles.projectArt)} style={{ height: '127.5cqw', '--art-m': '118cqw' } as CSSProperties}>
               <Tab label={pilates.tab} side="right" top={12} />
               <h2 className={styles.abs} aria-label={pilates.name} style={at(4, 9, 42)}>
                 <FitText height={477} y={477} size={636}>MT</FitText>
@@ -190,8 +190,8 @@ export function VitrineScreen() {
               <Shot asset="vitrine.pilates.desktop" browser style={at(4, 48, 66, 43, rot(-3, 2))} />
               <Shot asset="vitrine.pilates.mobile" style={at(64, 45, 30, 63.3, rot(5, 3))} />
             </div>
-            <Pill words={pilates.tags} top={98.5} className={styles.chip} />
-            <ServiceBand p={pilates} className={styles.chip} style={at(4, 105.5, 54)} height={77} y={75} size={98} />
+            <Pill words={pilates.tags} top={98.5} />
+            <ServiceBand p={pilates} className={styles.bandNudge} style={at(4, 105.5, 54)} height={77} y={75} size={98} />
             <ProjectText p={pilates} style={at(52, 10, 40)} leadClass={styles.leadPilates} />
             <Quote p={pilates} right style={at(60, 117.5, 36)} />
           </section>
@@ -210,7 +210,7 @@ export function VitrineScreen() {
               <Shot asset="vitrine.autour.desktop" browser style={at(8, 38.8, 62, 43.55, rot(2, 2))} />
               <Shot asset="vitrine.autour.mobile" style={at(73.5, 39.5, 19, 36.25, { ...rot(-4, 3), borderRadius: '2.4cqw' })} />
             </div>
-            <ServiceBand p={autour} className={styles.chip} style={at(4, 116.5, 54)} height={69} y={67} size={88} />
+            <ServiceBand p={autour} className={cx(styles.chip, styles.chipBite)} style={at(4, 116.5, 54)} height={69} y={67} size={88} />
             <ProjectText p={autour} style={at(4, 100.5, 44)} />
             <Quote p={autour} right style={at(56, 101, 40)} />
           </section>
@@ -237,14 +237,14 @@ export function VitrineScreen() {
                 </svg>
               </div>
             </div>
-            <ServiceBand p={laeti} className={styles.chip} style={at(8, 36.5, 40)} height={79} y={77} size={101} accent="M434 -5L455 -21L470 -21L453 -5Z" />
+            <ServiceBand p={laeti} style={at(8, 36.5, 40)} height={79} y={77} size={101} accent="M434 -5L455 -21L470 -21L453 -5Z" />
             <ProjectText p={laeti} style={at(4, 76, 44)} />
             <Quote p={laeti} right style={at(56, 76.5, 40)} />
           </section>
 
           {/* ── 04 · Sismage ── */}
           <section className={cx(styles.block, styles.project)} aria-label={sismage.name}>
-            <div className={cx(styles.art, styles.projectArt)} style={{ height: '97cqw', '--art-m': '72cqw', '--art-up': '14cqw' } as CSSProperties}>
+            <div className={cx(styles.art, styles.projectArt)} style={{ height: '97cqw', '--art-m': '72cqw' } as CSSProperties}>
               <Tab label={sismage.tab} side="left" top={24} />
               <h2 className={styles.abs} aria-label={sismage.name} style={at(4, 54, 92)}>
                 <FitText height={164} y={160} size={208}>SISMAGE</FitText>
@@ -254,7 +254,7 @@ export function VitrineScreen() {
               <Shot asset="vitrine.sismage.detail" browser style={at(42, 39.5, 34, 26, rot(5, 3))} />
             </div>
             <Pill words={sismage.tags} top={82.5} className={styles.chip} />
-            <ServiceBand p={sismage} className={styles.chip} style={at(23, 3, 54)} height={90} y={88} size={114} accent="M683 -6L706 -24L724 -24L705 -6Z" />
+            <ServiceBand p={sismage} style={at(23, 3, 54)} height={90} y={88} size={114} accent="M683 -6L706 -24L724 -24L705 -6Z" />
             <ProjectText p={sismage} style={at(77, 18, 19)} />
             <Quote p={sismage} right style={at(52, 89, 44)} />
           </section>
