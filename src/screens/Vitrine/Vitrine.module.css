@@ -890,7 +890,6 @@
 @container (min-width: 640px) and (max-width: 819px) {
   .offers {
     grid-template-columns: 1fr;
-    max-width: 520px;
   }
 }
 
