@@ -182,7 +182,7 @@ export function VitrineScreen() {
               <h2 className={styles.abs} aria-label={pilates.name} style={at(4, 9, 42)}>
                 <FitText height={477} y={477} size={636}>MT</FitText>
               </h2>
-              <div className={cx(styles.abs, styles.projectTitle)} aria-hidden="true" style={at(4, 31.5, 80)}>
+              <div className={cx(styles.abs, styles.projectTitle)} aria-hidden="true" style={at(4, 37, 80)}>
                 <FitText height={184} y={180} size={234}>PILATES</FitText>
               </div>
               <div className={cx(styles.motif, styles.checker)} aria-hidden="true" style={at(4, 85.5, 62, 10)} />
@@ -245,7 +245,7 @@ export function VitrineScreen() {
           <section className={styles.block} aria-label={sismage.name}>
             <div className={styles.art} style={{ height: '97cqw' }}>
               <Tab label={sismage.tab} side="left" top={24} />
-              <h2 className={styles.abs} aria-label={sismage.name} style={at(4, 64, 92)}>
+              <h2 className={styles.abs} aria-label={sismage.name} style={at(4, 54, 92)}>
                 <FitText height={164} y={160} size={208}>SISMAGE</FitText>
               </h2>
               <WaveMotif wave={sismageWave} fill="lime" style={at(56, 47, 40, 15, { borderRadius: '3.5cqw' })} />

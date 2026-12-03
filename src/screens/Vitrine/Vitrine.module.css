@@ -59,9 +59,10 @@
 .condensed {
   font-family: var(--font-vt-condensed);
 }
+/* Grands titres de projet : un fond ton sur ton, glissé sous les captures */
 .projectTitle,
 .block h2 {
-  color: var(--vt-title);
+  color: var(--vt-title-soft);
 }
 .row {
   display: flex;

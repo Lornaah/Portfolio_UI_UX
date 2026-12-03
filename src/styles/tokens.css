@@ -130,7 +130,8 @@
   --vt-bg: #f3f1e6;       /* crème : fond, texte sur aplat */
   --vt-ink: #2b1a26;      /* prune profonde : texte, traits, aplats */
   --vt-deep: #4b2e40;     /* prune foncée : onglets, seconde ligne de titre */
-  --vt-title: #7a6270;    /* prune moyenne : grands titres de projet */
+  --vt-title: #7a6270;    /* prune moyenne : titres de section */
+  --vt-title-soft: color-mix(in srgb, var(--vt-title) 45%, var(--vt-bg)); /* titres de projet en fond, ton sur ton */
   --vt-lime: #c9d63a;     /* citron vert : ombres portées, surlignage, damier */
   --vt-pink: #f2a6b6;     /* rose : puces d'onglet, bouton de contact */
   --vt-shot: #d7d3cb;     /* fond des captures en attente */
