@@ -1,8 +1,8 @@
 import { useLayoutEffect } from 'react';
 import type { RefObject } from 'react';
 
-const STAGGER_MS = 160;
-/** Part du mockup (en hauteur) qui doit être dans la fenêtre pour qu'il arrive. */
+const STAGGER_MS = 150;
+/** Part de l'élément (en hauteur) qui doit être dans la fenêtre pour qu'il arrive. */
 const ENTER = 0.08;
 /** Marge en bas de la fenêtre, en part de sa hauteur. */
 const BOTTOM_MARGIN = 0.06;
@@ -15,13 +15,14 @@ interface Slot {
 }
 
 /**
- * Apparition des mockups (`[data-shot]`) au scroll : chacun arrive une seule fois, depuis le
- * bord le plus proche (`--side`), quand sa place d'origine entre dans la fenêtre ; ceux qui
- * arrivent ensemble se suivent à 160 ms d'écart.
- * Les places sont mesurées avant tout décalage : un mockup encore hors champ sur le côté
- * n'empêche donc pas son déclenchement.
+ * Apparitions au scroll des objets de la page (`[data-anim]`) : mockups (`shot`, depuis le
+ * bord le plus proche via `--side`), cartes (`rise`), motifs (`pop`), traits (`grow`).
+ * Chaque objet arrive une seule fois, quand sa place d'origine entre dans la fenêtre ;
+ * ceux qui arrivent ensemble se suivent à 150 ms. Les places sont mesurées avant tout
+ * décalage. Une fois posé, l'objet reçoit `data-settled` (les mockups de l'en-tête se
+ * mettent alors à flotter). Le texte n'est jamais animé.
  * `data-reveal` n'est posé sur la racine que si l'animation peut jouer : sans JS ou en
- * mouvement réduit, les mockups restent simplement visibles.
+ * mouvement réduit, tout reste simplement visible.
  */
 export function useShotReveal(rootRef: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
@@ -30,15 +31,14 @@ export function useShotReveal(rootRef: RefObject<HTMLElement | null>) {
 
     let pending: Slot[] = [];
     const measure = () => {
-      const wasRevealing = root.hasAttribute('data-reveal');
       root.removeAttribute('data-reveal');
       const mid = root.getBoundingClientRect().left + root.clientWidth / 2;
-      pending = [...root.querySelectorAll<HTMLElement>('[data-shot]:not([data-shown])')].map((el) => {
+      pending = [...root.querySelectorAll<HTMLElement>('[data-anim]:not([data-shown])')].map((el) => {
         const r = el.getBoundingClientRect();
         el.style.setProperty('--side', r.left + r.width / 2 < mid ? '-1' : '1');
         return { el, top: r.top + window.scrollY, height: r.height, left: r.left };
       });
-      if (wasRevealing || pending.length) root.setAttribute('data-reveal', '');
+      root.setAttribute('data-reveal', '');
     };
 
     let frame = 0;
@@ -63,15 +63,25 @@ export function useShotReveal(rootRef: RefObject<HTMLElement | null>) {
       measure();
       schedule();
     };
+    const onSettled = (e: TransitionEvent) => {
+      const el = e.target as HTMLElement;
+      // translate (mockups, cartes) ou scale (motifs, traits) : les transitions les plus longues
+      if ((e.propertyName === 'translate' || e.propertyName === 'scale') && el.hasAttribute('data-shown') && el.hasAttribute('data-anim') && !el.hasAttribute('data-settled')) {
+        el.style.transitionDelay = '';
+        el.setAttribute('data-settled', '');
+      }
+    };
 
     measure();
     check();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', onResize);
+    root.addEventListener('transitionend', onSettled);
 
     return () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', onResize);
+      root.removeEventListener('transitionend', onSettled);
       cancelAnimationFrame(frame);
       root.removeAttribute('data-reveal');
     };

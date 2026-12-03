@@ -14,6 +14,7 @@ import type { VitrineProject } from '../../data/vitrine';
 import { FitText } from './FitText';
 import { OtherProjects } from './OtherProjects';
 import { useShotReveal } from './useShotReveal';
+import { VitrineDock } from './VitrineDock';
 import { autourWave, headerWave, sismageWave } from './waves';
 import type { Wave } from './waves';
 import styles from './Vitrine.module.css';
@@ -41,7 +42,7 @@ const rot = (deg: number, z: number): CSSProperties => ({ transform: `rotate(${d
 function Shot({ asset, browser, className, style }: { asset: string; browser?: boolean; className?: string; style: CSSProperties }) {
   const { alt } = getImage(asset);
   return (
-    <figure className={cx(styles.shot, browser && styles.browser, className)} style={style} aria-label={alt || undefined} data-shot>
+    <figure className={cx(styles.shot, browser && styles.browser, className)} style={style} aria-label={alt || undefined} data-anim="shot">
       <ImageSlot id={asset} className={styles.fill} placeholder={<span className={styles.shotLabel}>Capture provisoire</span>} />
     </figure>
   );
@@ -63,7 +64,7 @@ function Pill({ words, top, className }: { words: string[]; top: number; classNa
 
 function WaveMotif({ wave, fill, className, style }: { wave: Wave; fill: 'ink' | 'lime'; className?: string; style: CSSProperties }) {
   return (
-    <div className={cx(styles.motif, styles.wavebox, className)} aria-hidden="true" style={style}>
+    <div className={cx(styles.motif, styles.wavebox, className)} aria-hidden="true" style={style} data-anim="pop">
       <svg viewBox={wave.viewBox} preserveAspectRatio={wave.preserveAspectRatio}>
         <path d={wave.d} className={fill === 'ink' ? styles.waveInk : styles.waveLime} />
       </svg>
@@ -101,10 +102,18 @@ function ProjectText({ p, style, leadClass }: { p: VitrineProject; style: CSSPro
 
 function Quote({ p, style, right }: { p: VitrineProject; style: CSSProperties; right?: boolean }) {
   return (
-    <figure className={cx(styles.text, styles.quoteBlock, right && styles.quoteRight)} style={{ margin: 0, ...style }}>
-      <blockquote className={styles.quote}>« {p.quote.text} »</blockquote>
-      <figcaption className={styles.kicker}>— {p.quote.author}</figcaption>
-    </figure>
+    <div className={cx(styles.text, styles.quoteBlock, right && styles.quoteRight)} style={style}>
+      <figure className={styles.quoteFigure}>
+        <blockquote className={styles.quote}>« {p.quote.text} »</blockquote>
+        <figcaption className={styles.kicker}>— {p.quote.author}</figcaption>
+      </figure>
+      <a className={styles.nextLink} href={p.next.href}>
+        <span>{p.next.label}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </a>
+    </div>
   );
 }
 
@@ -120,6 +129,7 @@ export function VitrineScreen() {
   return (
     <div className={styles.page}>
       <link rel="stylesheet" href={FONTS_HREF} precedence="default" />
+      <VitrineDock />
       <div className={styles.root} ref={rootRef}>
         {/* Motif de croix (Laeti) */}
         <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
@@ -131,7 +141,7 @@ export function VitrineScreen() {
         </svg>
 
         {/* ── En-tête ── */}
-        <header className={styles.block}>
+        <header className={styles.block} id="top">
           <div className={cx(styles.art, styles.heroArt)} style={{ height: '141.5cqw' }}>
             <nav className={cx(styles.abs, styles.kicker, styles.row)} style={{ left: '4cqw', right: '4cqw', top: '2.2cqw' }}>
               <span className={styles.navLong}>{nav.kicker}</span>
@@ -147,14 +157,14 @@ export function VitrineScreen() {
             </h1>
             <Pill words={hero.traits} top={28} className={styles.heroPill} />
             <WaveMotif wave={headerWave} fill="ink" className={styles.heroDeco} style={at(4, 59, 34, 24, { borderRadius: '3cqw' })} />
-            <div className={cx(styles.motif, styles.checker, styles.heroDeco)} aria-hidden="true" style={at(74, 74, 22, 34)} />
+            <div className={cx(styles.motif, styles.checker, styles.heroDeco)} aria-hidden="true" style={at(74, 74, 22, 34)} data-anim="pop" />
             <Shot asset="vitrine.hero.desktop" browser className={styles.heroDeco} style={at(4, 73, 54, 37, rot(-3, 2))} />
             <Shot asset="vitrine.hero.mobile-a" className={styles.heroDeco} style={at(61, 60, 28, 59, rot(8, 3))} />
             <Shot asset="vitrine.hero.mobile-b" className={styles.heroDeco} style={at(34, 54, 29.5, 62.3, rot(-3, 6))} />
             <div className={cx(styles.band, styles.heroDeco)} aria-hidden="true" style={{ top: '114cqw', zIndex: 7, padding: '3.6cqw 3cqw 2.2cqw' }}>
               <FitText height={161} y={158} size={210}>{hero.lastName}</FitText>
             </div>
-            <div className={cx(styles.abs, styles.desktopOnly)} aria-hidden="true" style={{ left: '46cqw', bottom: '-3cqw', width: '50cqw' }}>
+            <div className={cx(styles.abs, styles.desktopOnly)} aria-hidden="true" style={{ left: '46cqw', bottom: '-3cqw', width: '50cqw' }} data-anim="pop">
               <svg className={cx(styles.fit, styles.crosses)} viewBox="0 0 196 24" fill="none" strokeLinecap="round" style={{ fill: 'none' }}>
                 <path d="M7.8 9.8L12.2 14.2M12.2 9.8L7.8 14.2" strokeWidth="1.0" />
                 <path d="M50.4 8.4L57.6 15.6M57.6 8.4L50.4 15.6" strokeWidth="1.6" />
@@ -190,7 +200,7 @@ export function VitrineScreen() {
               <div className={cx(styles.abs, styles.projectTitle)} aria-hidden="true" style={at(4, 37, 80)}>
                 <FitText height={184} y={180} size={234}>PILATES</FitText>
               </div>
-              <div className={cx(styles.motif, styles.checker)} aria-hidden="true" style={at(4, 85.5, 62, 10)} />
+              <div className={cx(styles.motif, styles.checker)} aria-hidden="true" style={at(4, 85.5, 62, 10)} data-anim="pop" />
               <Shot asset="vitrine.pilates.desktop" browser style={at(4, 48, 66, 43, rot(-3, 2))} />
               <Shot asset="vitrine.pilates.mobile" style={at(64, 45, 30, 63.3, rot(5, 3))} />
             </div>
@@ -201,7 +211,7 @@ export function VitrineScreen() {
           </section>
 
           {/* ── 02 · AuTour de mon chien ── */}
-          <section className={cx(styles.block, styles.project)} aria-label={autour.name} style={{ '--trim-d': '10.5cqw', '--trim-s': '9cqw' } as CSSProperties}>
+          <section className={cx(styles.block, styles.project)} id="autour" aria-label={autour.name} style={{ '--trim-d': '5.9cqw', '--trim-s': '9cqw' } as CSSProperties}>
             <div className={cx(styles.art, styles.projectArt)} style={{ height: '128cqw', '--art-m': '99cqw' } as CSSProperties}>
               <Tab label={autour.tab} side="left" top={46} />
               <h2 className={styles.abs} aria-label={autour.name} style={at(4, 9, 92)}>
@@ -220,7 +230,7 @@ export function VitrineScreen() {
           </section>
 
           {/* ── 03 · Laeti ── */}
-          <section className={cx(styles.block, styles.project)} aria-label={laeti.name} style={{ '--trim-d': '2.3cqw', '--trim-s': '-1.1cqw' } as CSSProperties}>
+          <section className={cx(styles.block, styles.project)} id="laeti" aria-label={laeti.name} style={{ '--trim-d': '2.3cqw', '--trim-s': '-1.1cqw' } as CSSProperties}>
             {/* Navigateur et téléphone côte à côte (bandeau de prestation posé sur le navigateur),
                 le titre glissé sous les écrans (en partie masqué), texte et témoignage en deux colonnes. */}
             <div className={cx(styles.art, styles.projectArt)} style={{ height: '91cqw', '--art-m': '74cqw' } as CSSProperties}>
@@ -235,7 +245,7 @@ export function VitrineScreen() {
                   BEAUTE DES MAINS
                 </FitText>
               </div>
-              <div className={styles.motif} aria-hidden="true" style={at(66, 66, 30, 6)}>
+              <div className={styles.motif} aria-hidden="true" style={at(66, 66, 30, 6)} data-anim="pop">
                 <svg viewBox="0 0 120 24" preserveAspectRatio="xMinYMin slice">
                   <rect width="120" height="24" fill="url(#vt-crosses)" />
                 </svg>
@@ -247,7 +257,7 @@ export function VitrineScreen() {
           </section>
 
           {/* ── 04 · Sismage ── */}
-          <section className={cx(styles.block, styles.project)} aria-label={sismage.name} style={{ '--trim-d': '7.4cqw', '--trim-s': '3cqw' } as CSSProperties}>
+          <section className={cx(styles.block, styles.project)} id="sismage" aria-label={sismage.name} style={{ '--trim-d': '6.5cqw', '--trim-s': '3cqw' } as CSSProperties}>
             <div className={cx(styles.art, styles.projectArt)} style={{ height: '97cqw', '--art-m': '83cqw' } as CSSProperties}>
               <Tab label={sismage.tab} side="left" top={24} />
               <h2 className={styles.abs} aria-label={sismage.name} style={at(4, 65, 92)}>
@@ -273,7 +283,7 @@ export function VitrineScreen() {
             </div>
             <div className={styles.offers}>
               {offers.items.map((o) => (
-                <article key={o.id} className={styles.card}>
+                <article key={o.id} className={styles.card} data-anim="rise">
                   <h3 className={cx(styles.keyword, styles.cardTitle)}>{o.title}</h3>
                   <p className={styles.body}>{o.text}</p>
                   <span className={cx(styles.kicker, styles.price)}>{o.price}</span>
@@ -291,11 +301,11 @@ export function VitrineScreen() {
               <FitText height={132} y={131} size={119} font="condensed">{method.title[1]}</FitText>
             </div>
             <div className={styles.frieze}>
-              <div className={styles.friezeBar} aria-hidden="true" />
+              <div className={styles.friezeBar} aria-hidden="true" data-anim="grow" />
               <ol className={styles.friezeGrid}>
                 {method.steps.map((s, i) => (
                   <li key={s.n} className={styles.step} style={{ '--i': i } as CSSProperties}>
-                    <i className={styles.stepDot} aria-hidden="true" />
+                    <i className={styles.stepDot} aria-hidden="true" data-anim="pop" />
                     <span className={styles.kicker}>{s.n}</span>
                     <h3 className={cx(styles.keyword, styles.stepTitle)}>{s.title}</h3>
                     <p className={styles.body}>{s.text}</p>
@@ -307,7 +317,7 @@ export function VitrineScreen() {
 
           {/* ── Contact ── */}
           <section className={styles.section} id="contact">
-            <div className={styles.contactCard}>
+            <div className={styles.contactCard} data-anim="rise">
               <h2 className={styles.contactTitle} aria-label={contact.titleLabel}>
                 <FitText height={103} y={100} size={131}>{contact.title}</FitText>
               </h2>

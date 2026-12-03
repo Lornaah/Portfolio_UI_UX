@@ -57,6 +57,7 @@ export function OtherProjects() {
 
       <div
         className={styles.cascade}
+        data-anim="rise"
         role="group"
         aria-roledescription="carrousel"
         aria-label={copy.carouselLabel}
@@ -137,7 +138,7 @@ function SnapCarousel() {
   };
 
   return (
-    <div className={styles.snapWrap}>
+    <div className={styles.snapWrap} data-anim="rise">
       <ul ref={list} className={styles.snap} aria-label={copy.carouselLabel} onScroll={onScroll}>
         {otherProjects.map((item, i) => (
           <li key={item.id} className={styles.snapCard} aria-label={`${pad(copy.firstNumber + i)} · ${item.title}`}>

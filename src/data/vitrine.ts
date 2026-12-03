@@ -15,6 +15,28 @@ export const vitrineNav = {
   ],
 };
 
+export interface VitrineDockLink {
+  id: string;
+  label: string;
+  /** Libellé court (téléphone). */
+  short: string;
+  /** Section parente : sur téléphone, le lien est masqué et la parente s'allume à sa place. */
+  parent?: string;
+}
+
+/** Barre de navigation flottante (apparaît une fois l'en-tête passé). */
+export const vitrineDock = {
+  label: 'Sections du portfolio',
+  topLabel: 'Revenir en haut',
+  links: [
+    { id: 'realisations', label: 'Réalisations', short: 'Projets' },
+    { id: 'autres', label: 'Autres projets', short: 'Autres', parent: 'realisations' },
+    { id: 'offres', label: 'Offres', short: 'Offres' },
+    { id: 'methode', label: 'Méthode', short: 'Méthode' },
+    { id: 'contact', label: 'Contact', short: 'Contact' },
+  ] satisfies VitrineDockLink[] as VitrineDockLink[],
+};
+
 export const vitrineHero = {
   firstName: 'JUSTINE',
   lastName: 'HERAULT',
@@ -32,6 +54,11 @@ export interface VitrineQuote {
   author: string;
 }
 
+export interface VitrineNext {
+  href: string;
+  label: string;
+}
+
 export interface VitrineProject {
   id: string;
   tab: string;
@@ -42,6 +69,8 @@ export interface VitrineProject {
   service: string;
   tags?: string[];
   quote: VitrineQuote;
+  /** Lien vers la suite du parcours, sous le témoignage. */
+  next: VitrineNext;
 }
 
 export const vitrineProjects = {
@@ -57,6 +86,7 @@ export const vitrineProjects = {
       text: 'Je suis trop contente, l’appli me ressemble tellement ! Mes élèves l’ont adoptée dès la première semaine.',
       author: 'Marion, coach Pilates',
     },
+    next: { href: '#autour', label: 'Projet suivant · AuTour de mon chien' },
   },
   autour: {
     id: 'autour',
@@ -69,6 +99,7 @@ export const vitrineProjects = {
       text: 'Le site représente tellement ma personnalité. On me dit souvent qu’on a l’impression de me connaître avant le premier rendez-vous.',
       author: 'Laurence, éducatrice canine',
     },
+    next: { href: '#laeti', label: 'Projet suivant · Laeti' },
   },
   laeti: {
     id: 'laeti',
@@ -81,6 +112,7 @@ export const vitrineProjects = {
       text: 'Mes clientes ont adoré le quiz, on en parle encore au salon !',
       author: 'Laeti, prothésiste ongulaire',
     },
+    next: { href: '#sismage', label: 'Projet suivant · Sismage' },
   },
   sismage: {
     id: 'sismage',
@@ -94,6 +126,7 @@ export const vitrineProjects = {
       text: 'Justine comprend nos utilisateurs autant que notre code : les écrans sont enfin simples à prendre en main.',
       author: 'Équipe Sismage, TotalEnergies',
     },
+    next: { href: '#autres', label: 'Voir les autres projets' },
   },
 } satisfies Record<string, VitrineProject>;
 
