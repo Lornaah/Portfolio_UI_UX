@@ -177,7 +177,7 @@ export function VitrineScreen() {
 
         <main>
           {/* ── 01 · MT Pilates ── */}
-          <section className={cx(styles.block, styles.project)} id="realisations" aria-label={pilates.name}>
+          <section className={cx(styles.block, styles.project)} id="realisations" aria-label={pilates.name} style={{ '--trim-d': '6cqw', '--trim-s': '9cqw' } as CSSProperties}>
             <div className={cx(styles.art, styles.projectArt)} style={{ height: '127.5cqw', '--art-m': '118cqw' } as CSSProperties}>
               <Tab label={pilates.tab} side="right" top={12} />
               <h2 className={styles.abs} aria-label={pilates.name} style={at(4, 9, 42)}>
@@ -197,7 +197,7 @@ export function VitrineScreen() {
           </section>
 
           {/* ── 02 · AuTour de mon chien ── */}
-          <section className={cx(styles.block, styles.project)} style={{ marginTop: '-6cqw' }} aria-label={autour.name}>
+          <section className={cx(styles.block, styles.project)} aria-label={autour.name} style={{ '--trim-d': '10.5cqw', '--trim-s': '9cqw' } as CSSProperties}>
             <div className={cx(styles.art, styles.projectArt)} style={{ height: '128cqw', '--art-m': '99cqw' } as CSSProperties}>
               <Tab label={autour.tab} side="left" top={46} />
               <h2 className={styles.abs} aria-label={autour.name} style={at(4, 9, 92)}>
@@ -216,7 +216,7 @@ export function VitrineScreen() {
           </section>
 
           {/* ── 03 · Laeti ── */}
-          <section className={cx(styles.block, styles.project)} aria-label={laeti.name}>
+          <section className={cx(styles.block, styles.project)} aria-label={laeti.name} style={{ '--trim-d': '2.3cqw', '--trim-s': '-1.1cqw' } as CSSProperties}>
             {/* Navigateur et téléphone côte à côte (bandeau de prestation posé sur le navigateur),
                 le titre glissé sous les écrans (en partie masqué), texte et témoignage en deux colonnes. */}
             <div className={cx(styles.art, styles.projectArt)} style={{ height: '91cqw', '--art-m': '74cqw' } as CSSProperties}>
@@ -243,7 +243,7 @@ export function VitrineScreen() {
           </section>
 
           {/* ── 04 · Sismage ── */}
-          <section className={cx(styles.block, styles.project)} aria-label={sismage.name}>
+          <section className={cx(styles.block, styles.project)} aria-label={sismage.name} style={{ '--trim-d': '7.4cqw', '--trim-s': '3cqw' } as CSSProperties}>
             <div className={cx(styles.art, styles.projectArt)} style={{ height: '97cqw', '--art-m': '83cqw' } as CSSProperties}>
               <Tab label={sismage.tab} side="left" top={24} />
               <h2 className={styles.abs} aria-label={sismage.name} style={at(4, 65, 92)}>

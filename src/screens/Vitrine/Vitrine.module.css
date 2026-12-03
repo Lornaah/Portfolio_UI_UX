@@ -21,6 +21,8 @@
   background: var(--vt-bg);
   color: var(--vt-ink);
   font-family: var(--font-vt-body);
+  /* Un seul écart entre sections (règle 9) : 64 px mobile → 110 px PC */
+  --vt-gap: clamp(64px, 10cqw, 112px);
 }
 
 /* La composition est mesurée en content-box (bordures et marges internes
@@ -110,9 +112,10 @@
   margin: 0;
   text-wrap: pretty;
   color: var(--vt-ink);
-  font: italic var(--fw-medium) clamp(14px, 1.4cqw, 16px) / 1.5 var(--font-vt-body);
+  font: italic var(--fw-medium) 16px / 1.5 var(--font-vt-body);
 }
 .keyword {
+  text-wrap: balance;
   color: var(--vt-ink);
   font: 400 clamp(30px, 4.6cqw, 52px) / 1 var(--font-vt-condensed);
   text-transform: uppercase;
@@ -349,7 +352,20 @@
 /* ── Sections en flux ───────────────────────────────── */
 .section {
   position: relative;
-  padding: clamp(64px, 9cqw, 112px) 4cqw;
+  padding: var(--vt-gap) 4cqw 0;
+}
+.section:last-child {
+  padding-bottom: var(--vt-gap);
+}
+/* Projets : chaque composition a son propre vide en haut (--trim-d / --trim-s, en cqw,
+   vide du haut de la section + vide du bas de la précédente) ; on le retranche
+   pour que l'écart visible reste --vt-gap. */
+.project {
+  margin-top: calc(var(--vt-gap) - var(--trim-d, 0cqw));
+}
+/* Sismage se termine 1,6cqw sous son dernier texte */
+.others {
+  margin-top: -1.6cqw;
 }
 
 /* Autres projets : carrousel en cascade */
@@ -428,13 +444,13 @@
 .slide .shotLabel {
   opacity: 0;
   transform: translateY(0.8cqw);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity 0.15s var(--ease-out), transform 0.15s var(--ease-out);
 }
 .slideOn .caption,
 .slideOn .shotLabel {
   opacity: 1;
   transform: none;
-  transition: opacity 0.35s ease 0.35s, transform 0.35s var(--ease-out) 0.35s;
+  transition: opacity 0.35s var(--ease-out) 0.35s, transform 0.35s var(--ease-out) 0.35s;
 }
 .caption {
   position: absolute;
@@ -457,6 +473,7 @@
   letter-spacing: 0.14em;
 }
 .captionTitle {
+  text-wrap: balance;
   font: 400 clamp(20px, 2.6cqw, 30px) / 1 var(--font-vt-condensed);
   text-transform: uppercase;
 }
@@ -528,6 +545,9 @@
   gap: 6px;
   margin-top: auto;
   padding-top: 4px;
+}
+.snapBody .body {
+  font-size: 15px; /* règle 5 : texte de carte à −1 px */
 }
 .snapBody .tag {
   padding: 4px 9px;
@@ -632,7 +652,7 @@
 /* Méthode : frise */
 .methodTitle {
   width: 74%;
-  margin: 2cqw 0 0;
+  margin: 0;
   color: var(--vt-ink);
 }
 .methodTitle2 {
@@ -773,8 +793,11 @@
     height: auto !important;
     padding: 18px 4cqw 0;
   }
-  .text:last-child {
-    padding-bottom: 36px;
+  .project {
+    margin-top: calc(var(--vt-gap) - var(--trim-s, 0cqw));
+  }
+  .others {
+    margin-top: 0;
   }
   .projectArt {
     height: var(--art-m) !important;
@@ -800,7 +823,7 @@
   }
   .text.about,
   .text.about:last-child {
-    margin: 24px 4cqw 36px;
+    margin: 24px 4cqw 0;
     padding: 0 0 0 14px;
     border-left-width: 3px;
   }
@@ -843,16 +866,13 @@
   }
   .project > .quoteBlock {
     grid-column: 2;
-    padding: 22px 4cqw 36px 3cqw;
+    padding: 22px 4cqw 0 3cqw;
   }
   .project > .chip {
     justify-self: start;
   }
   .project > .pill.chip {
     justify-self: stretch;
-  }
-  .project > .text:not(.quoteBlock) {
-    padding-bottom: 36px;
   }
   .offers {
     grid-template-columns: repeat(3, 1fr);
