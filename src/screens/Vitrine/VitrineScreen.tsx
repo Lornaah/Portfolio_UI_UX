@@ -1,9 +1,11 @@
+import { useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { ImageSlot } from '../../components/ImageSlot';
 import { getImage } from '../../data/assets';
 import {
   vitrineContact as contact,
   vitrineHero as hero,
+  vitrineMarquee as marquee,
   vitrineMethod as method,
   vitrineNav as nav,
   vitrineOffers as offers,
@@ -12,6 +14,7 @@ import {
 import type { VitrineProject } from '../../data/vitrine';
 import { FitText } from './FitText';
 import { OtherProjects } from './OtherProjects';
+import { useVitrineMotion } from './useVitrineMotion';
 import { autourWave, headerWave, sismageWave } from './waves';
 import type { Wave } from './waves';
 import styles from './Vitrine.module.css';
@@ -88,10 +91,46 @@ function ServiceBand({ p, style, height, y, size, accent, className }: { p: Vitr
   );
 }
 
+/** Découpe un texte en mots animables (`--i` : rang, `--p` : avancement 0 → 1). Les espaces restent hors des spans. */
+function Words({ text, from = 0 }: { text: string; from?: number }) {
+  const words = text.split(' ');
+  return (
+    <>
+      {words.map((w, i) => (
+        <span key={i}>
+          <span className={styles.word} style={{ '--i': from + i, '--p': i / Math.max(1, words.length - 1) } as CSSProperties}>{w}</span>
+          {i < words.length - 1 && ' '}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Bandeau défilant : sa vitesse et son inclinaison suivent le scroll (useVitrineMotion). */
+function Marquee() {
+  const group = (k: number) => (
+    <span key={k} className={styles.marqueeGroup}>
+      {marquee.map((t) => (
+        <span key={t} className={styles.marqueeItem}>
+          {t}
+          <i className={styles.marqueeMark} />
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <div className={styles.marquee} aria-hidden="true">
+      <div className={styles.marqueeTrack} data-marquee>
+        {[0, 1, 2, 3].map(group)}
+      </div>
+    </div>
+  );
+}
+
 function ProjectText({ p, style, leadClass }: { p: VitrineProject; style: CSSProperties; leadClass?: string }) {
   return (
     <div className={styles.text} style={style}>
-      <p className={cx(styles.lead, leadClass ?? styles.leadProject)}>{p.lead}</p>
+      <p className={cx(styles.lead, styles.scrub, leadClass ?? styles.leadProject)}><Words text={p.lead} /></p>
       <p className={styles.body}>{p.body}</p>
     </div>
   );
@@ -112,11 +151,14 @@ function Quote({ p, style, right }: { p: VitrineProject; style: CSSProperties; r
 export function VitrineScreen() {
   const { pilates, autour, laeti, sismage } = projects;
   const grain = getImage('vitrine.grain').src;
+  const rootRef = useRef<HTMLDivElement>(null);
+  useVitrineMotion(rootRef);
 
   return (
     <div className={styles.page}>
       <link rel="stylesheet" href={FONTS_HREF} precedence="default" />
-      <div className={styles.root}>
+      <div className={styles.progress} aria-hidden="true" />
+      <div className={styles.root} ref={rootRef}>
         {/* Motif de croix (Laeti) */}
         <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
           <defs>
@@ -162,11 +204,11 @@ export function VitrineScreen() {
           </div>
           <div className={cx(styles.text, styles.heroText)} style={at(4, 35.5, 50, undefined, { zIndex: 6 })}>
             <p className={cx(styles.lead, styles.leadHero)}>
-              {hero.lead[0]}
+              <Words text={hero.lead[0]} />
               <br />
-              {hero.lead[1]}
+              <Words text={hero.lead[1]} from={hero.lead[0].split(' ').length} />
             </p>
-            <a className={styles.btn} href={hero.cta.href}>{hero.cta.label}</a>
+            <a className={styles.btn} href={hero.cta.href} data-magnetic>{hero.cta.label}</a>
           </div>
           <div className={cx(styles.text, styles.about)} style={at(62, 36, 34)}>
             <span className={styles.kicker}>{hero.aboutKicker}</span>
@@ -176,8 +218,9 @@ export function VitrineScreen() {
         </header>
 
         <main>
+          <Marquee />
           {/* ── 01 · MT Pilates ── */}
-          <section className={cx(styles.block, styles.project)} id="realisations" aria-label={pilates.name} style={{ '--trim-d': '6cqw', '--trim-s': '9cqw' } as CSSProperties}>
+          <section className={cx(styles.block, styles.project)} id="realisations" aria-label={pilates.name} style={{ '--trim-d': '9cqw', '--trim-s': '9cqw' } as CSSProperties}>
             <div className={cx(styles.art, styles.projectArt)} style={{ height: '127.5cqw', '--art-m': '118cqw' } as CSSProperties}>
               <Tab label={pilates.tab} side="right" top={12} />
               <h2 className={styles.abs} aria-label={pilates.name} style={at(4, 9, 42)}>
@@ -307,14 +350,14 @@ export function VitrineScreen() {
               <h2 className={styles.contactTitle} aria-label={contact.titleLabel}>
                 <FitText height={103} y={100} size={131}>{contact.title}</FitText>
               </h2>
-              <p className={cx(styles.lead, styles.contactLead)}>{contact.lead}</p>
+              <p className={cx(styles.lead, styles.scrub, styles.contactLead)}><Words text={contact.lead} /></p>
               <p className={cx(styles.body, styles.contactText)}>{contact.text}</p>
               <div className={styles.contactRow}>
                 <div className={styles.contactLinks}>
                   <a className={styles.contactLink} href={contact.emailHref}>{contact.email}</a>
                   <a className={styles.contactLink} href={contact.phoneHref}>{contact.phone}</a>
                 </div>
-                <a className={cx(styles.btn, styles.contactBtn)} href={contact.emailHref}>{contact.cta}</a>
+                <a className={cx(styles.btn, styles.contactBtn)} href={contact.emailHref} data-magnetic>{contact.cta}</a>
               </div>
             </div>
           </section>

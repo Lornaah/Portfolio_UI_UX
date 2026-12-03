@@ -15,6 +15,9 @@ export const vitrineNav = {
   ],
 };
 
+/** Bandeau défilant sous l'en-tête (décoratif : reprend les offres détaillées plus bas). */
+export const vitrineMarquee = ['Sites vitrines', 'Applis sur mesure', 'Identités visuelles', 'Design & code'];
+
 export const vitrineHero = {
   firstName: 'JUSTINE',
   lastName: 'HERAULT',

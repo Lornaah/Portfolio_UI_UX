@@ -779,21 +779,106 @@
 }
 
 /* ── Motion ─────────────────────────────────────────────
- * Le contenu est complet sans animation (navigateurs sans scroll-driven animations,
- * mouvement réduit) : les keyframes ne décrivent que l'état de départ.
- * Ouverture : l'affiche se compose une fois au chargement.
- * Au scroll (animation-timeline: view()) : les captures se posent comme des tirages
- * jetés sur la table puis « s'allument », les grands titres de fond glissent plus
- * lentement que les écrans (profondeur), les bandeaux s'impriment, les motifs dérivent,
- * la frise Méthode se remplit au fil de la lecture.
- * On n'anime que translate / rotate / scale / opacity / clip-path / filter : les
- * rotations inline des captures (transform) se composent sans conflit.
+ * Trois couches, toutes sur translate / rotate / scale / opacity / clip-path :
+ *  1. Ouverture (une fois) : l'affiche se compose.
+ *  2. Scroll (animation-timeline) : captures jetées sur la table avec rebond, puis en
+ *     parallaxe à des vitesses différentes ; titres de fond plus lents ; accroches
+ *     révélées mot à mot ; bandeaux imprimés ; damier en stop-motion ; frise remplie.
+ *  3. Vitesse (--vel, posée par useVitrineMotion) : les captures penchent, les titres
+ *     s'étirent, le bandeau défilant accélère. Au repos : vagues, pastilles, CTA vivent.
+ * Les mouvements passent par des propriétés enregistrées (@property) : plusieurs
+ * animations et la vitesse se composent sur un même élément sans s'écraser.
+ * Sans support, ou en mouvement réduit, le contenu est complet et immobile.
  */
+@property --dy { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --py { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --ry { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --lift { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --mx { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --my { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --rz { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --rs { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --sc { syntax: '<number>'; inherits: false; initial-value: 1; }
+
+/* Barre de progression de lecture (hors .root : un conteneur de requêtes piège les fixed) */
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: 4px;
+  background: var(--vt-lime);
+  transform-origin: left;
+  scale: 0 1;
+  pointer-events: none;
+}
+
+/* Composition des mouvements */
+.shot {
+  translate: var(--lift) calc(var(--dy) + var(--py) + var(--lift));
+  rotate: calc(var(--rz) + var(--rs) + var(--vel, 0) * var(--sway, 0deg));
+  scale: var(--sc);
+  transition: --lift 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+.heroArt .heroDeco {
+  translate: 0 calc(var(--hero-shift, 0px) + var(--dy) + var(--py));
+}
+.heroName {
+  translate: 0 calc(var(--ry) + var(--py));
+}
+.btn {
+  translate: var(--mx) var(--my);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, transform 0.1s ease-out, --mx 0.3s var(--ease-out), --my 0.3s var(--ease-out);
+}
+.projectArt > h2,
+.projectTitle {
+  transform-origin: 50% 100%;
+}
+
+/* Bandeau défilant */
+.marquee {
+  position: relative;
+  z-index: 2;
+  width: 104%;
+  margin: calc(var(--vt-gap) + 3cqw) 0 0 -2%;
+  padding: 1.6cqw 0 1.3cqw;
+  overflow: clip;
+  background: var(--vt-ink);
+  color: var(--vt-bg);
+  transform: rotate(-1.5deg) skewX(calc(var(--vel, 0) * -10deg));
+}
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+}
+.marqueeGroup {
+  display: flex;
+  flex: none;
+}
+.marqueeItem {
+  display: flex;
+  align-items: center;
+  font: 400 clamp(26px, 5.4cqw, 60px) / 1 var(--font-vt-condensed);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.marqueeMark {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  margin: 0 0.55em;
+  background: var(--vt-lime);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
 /* clip-path ne s'interpole pas vers none : états de fin explicites, avec de la marge
    pour les accents et virgules qui débordent des titres */
 @keyframes vt-rise {
-  from { clip-path: inset(-30% -5% 100% -5%); translate: 0 35%; }
-  to { clip-path: inset(-30% -5% -30% -5%); translate: 0 0; }
+  from { clip-path: inset(-30% -5% 100% -5%); --ry: 40%; scale: 1 1.5; }
+  to { clip-path: inset(-30% -5% -30% -5%); --ry: 0%; scale: 1 1; }
+}
+@keyframes vt-rise-title {
+  from { clip-path: inset(-30% -5% 100% -5%); translate: 0 40%; scale: 1 1.6; }
+  to { clip-path: inset(-30% -5% -30% -5%); translate: 0 0; scale: 1 1; }
 }
 @keyframes vt-strip {
   from { clip-path: inset(0 50% 0 50% round var(--clip-r, 999px)); }
@@ -804,30 +889,50 @@
   to { clip-path: inset(-40% 0 -10% 0 round 4cqw); }
 }
 @keyframes vt-type {
-  from { opacity: 0; translate: 0 8px; filter: blur(8px); }
+  from { opacity: 0; translate: 0 14px; filter: blur(8px); }
 }
+@keyframes vt-word {
+  from { opacity: 0; translate: 0 70%; rotate: 7deg; filter: blur(6px); }
+}
+@keyframes vt-ink {
+  from { opacity: 0.14; }
+}
+/* Captures : arrivée de loin, dépassement, puis repos (le rebond est dans les keyframes) */
 @keyframes vt-toss {
-  from { opacity: 0; scale: 1.18; rotate: var(--toss, 7deg); }
-  40% { opacity: 1; }
+  from { opacity: 0; --sc: 1.35; --rz: var(--toss, 12deg); }
+  35% { opacity: 1; }
+  72% { --sc: 0.975; --rz: calc(var(--toss, 12deg) * -0.14); }
 }
 @keyframes vt-deal {
-  from { opacity: 0; translate: 0 16cqw; scale: 0.92; rotate: var(--toss, 7deg); }
-  35% { opacity: 1; }
+  from { opacity: 0; --dy: 24cqw; --sc: 0.8; --rz: var(--toss, 13deg); box-shadow: 0 0 0 var(--vt-lime); }
+  30% { opacity: 1; }
+  76% { --dy: -1.4cqw; --sc: 1.03; --rz: calc(var(--toss, 13deg) * -0.14); }
+}
+@keyframes vt-float {
+  from { --py: var(--float, 2cqw); }
+  to { --py: calc(var(--float, 2cqw) * -1); }
+}
+@keyframes vt-hero-out {
+  to { --py: var(--out-y, 0px); --rs: var(--out-r, 0deg); }
 }
 @keyframes vt-power-on {
   from { clip-path: inset(0 0 100% 0); }
   to { clip-path: inset(0 0 0 0); }
 }
 @keyframes vt-depth {
-  from { translate: 0 5cqw; }
-  to { translate: 0 -5cqw; }
+  from { translate: 0 7cqw; }
+  to { translate: 0 -7cqw; }
 }
 @keyframes vt-drift {
-  from { translate: -8% 0; }
-  to { translate: 8% 0; }
+  from { translate: -9% 0; }
+  to { translate: 9% 0; }
+}
+@keyframes vt-swell {
+  from { translate: -1.6% 0; }
+  to { translate: 1.6% 0; }
 }
 @keyframes vt-checker {
-  to { background-position: calc(var(--q) * 6) 0; }
+  to { background-position: calc(var(--q) * 5) 0; }
 }
 @keyframes vt-tab-r {
   from { translate: 100% 0; }
@@ -835,69 +940,184 @@
 @keyframes vt-tab-l {
   from { translate: -100% 0; }
 }
-@keyframes vt-lift {
-  from { translate: 1cqw 1cqw; box-shadow: 0 0 0 var(--vt-lime); }
+@keyframes vt-card {
+  from { opacity: 0; translate: 0 9cqw; rotate: var(--tilt, -4deg); box-shadow: 0 0 0 var(--vt-lime); }
+  40% { opacity: 1; }
+}
+@keyframes vt-slide-l {
+  from { opacity: 0; translate: -14% 0; }
+  45% { opacity: 1; }
+}
+@keyframes vt-slide-r {
+  from { opacity: 0; translate: 14% 0; }
+  45% { opacity: 1; }
+}
+@keyframes vt-land {
+  from { scale: 0.84; rotate: -4deg; translate: 0 8cqw; }
 }
 @keyframes vt-fill-x {
   from { scale: 0 1; }
+  to { scale: 1 1; }
 }
 @keyframes vt-fill-y {
   from { scale: 1 0; }
+  to { scale: 1 1; }
 }
 @keyframes vt-dot {
   from { scale: 0; }
+  70% { scale: 1.5; }
+}
+@keyframes vt-spin {
+  to { rotate: 270deg; }
+}
+@keyframes vt-marquee {
+  to { translate: -25% 0; }
+}
+@keyframes vt-pulse {
+  0%, 70%, 100% { scale: 1; }
+  8% { scale: 1.7; }
+}
+@keyframes vt-blink {
+  50% { opacity: 0.25; }
+}
+@keyframes vt-ring {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vt-pink) 70%, transparent); }
+  70%, to { box-shadow: 0 0 0 1.4em color-mix(in srgb, var(--vt-pink) 0%, transparent); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Ouverture : JUSTINE monte, la pastille se déroule, l'accroche s'écrit,
-     les captures tombent sur la table, HERAULT s'imprime. */
+  /* ── 1. Ouverture ── */
   .heroName {
-    animation: vt-rise 0.8s var(--ease-out) both;
+    transform-origin: 50% 100%;
+    animation: vt-rise 0.9s var(--ease-out) both;
   }
   .heroPill {
-    animation: vt-strip 0.6s var(--ease-out) 0.25s both;
+    animation: vt-strip 0.6s var(--ease-out) 0.3s both;
   }
-  .heroText > *,
+  .heroText .word {
+    display: inline-block;
+    transform-origin: 0 100%;
+    animation: vt-word 0.6s var(--ease-out) both;
+    animation-delay: calc(0.4s + var(--i) * 0.05s);
+  }
+  .heroText .btn,
   .about > * {
     animation: vt-type 0.5s var(--ease-out) both;
   }
-  .heroText > :nth-child(1) { animation-delay: 0.35s; }
-  .heroText > :nth-child(2) { animation-delay: 0.45s; }
-  .about > :nth-child(1) { animation-delay: 0.45s; }
-  .about > :nth-child(2) { animation-delay: 0.52s; }
-  .about > :nth-child(3) { animation-delay: 0.6s; }
+  .heroText .btn { animation-delay: 0.9s; }
+  .about > :nth-child(1) { animation-delay: 0.6s; }
+  .about > :nth-child(2) { animation-delay: 0.68s; }
+  .about > :nth-child(3) { animation-delay: 0.76s; }
   .heroArt .shot {
-    animation: vt-toss 0.7s var(--ease-out) both;
+    animation: vt-toss 0.85s var(--ease-out) both;
   }
-  .heroArt .shot:nth-of-type(1) { animation-delay: 0.45s; --toss: -8deg; }
-  .heroArt .shot:nth-of-type(2) { animation-delay: 0.6s; --toss: 10deg; }
-  .heroArt .shot:nth-of-type(3) { animation-delay: 0.52s; --toss: -6deg; }
+  .heroArt .shot:nth-of-type(1) { animation-delay: 0.5s; --toss: -12deg; --out-y: 7cqw; --out-r: -5deg; }
+  .heroArt .shot:nth-of-type(2) { animation-delay: 0.74s; --toss: 14deg; --out-y: -6cqw; --out-r: 7deg; }
+  .heroArt .shot:nth-of-type(3) { animation-delay: 0.62s; --toss: -9deg; --out-y: -11cqw; --out-r: -4deg; }
   .heroArt .band {
-    animation: vt-print 0.7s var(--ease-out) 0.75s both;
+    animation: vt-print 0.7s var(--ease-out) 0.95s both;
   }
 
+  /* ── 3. Au repos : la page respire ── */
+  .marqueeTrack {
+    animation: vt-marquee 26s linear infinite;
+  }
+  .wavebox path {
+    animation: vt-swell 5s ease-in-out infinite alternate;
+  }
+  .pill .dot {
+    animation: vt-pulse 3.6s var(--ease-out) infinite;
+  }
+  .pill > span:nth-of-type(1) .dot { animation-delay: 0.35s; }
+  .pill > span:nth-of-type(2) .dot { animation-delay: 0.7s; }
+  .pill > span:nth-of-type(3) .dot { animation-delay: 1.05s; }
+  .pill > span:nth-of-type(4) .dot { animation-delay: 1.4s; }
+  .tab::before {
+    animation: vt-blink 1.4s steps(1) infinite;
+  }
+  .contactBtn {
+    animation: vt-ring 2.4s var(--ease-out) infinite;
+  }
+  @media (hover: hover) {
+    .project .shot:hover {
+      --lift: -0.6cqw;
+      box-shadow: 2.2cqw 2.2cqw 0 var(--vt-lime);
+    }
+  }
+
+  /* ── 2. Scroll ── */
   @supports (animation-timeline: view()) {
-    /* Captures : posées en tournant, puis l'image « s'allume » de haut en bas */
+    .progress {
+      animation: vt-fill-x linear both;
+      animation-timeline: scroll(root block);
+    }
+    /* L'en-tête se défait en descendant : JUSTINE s'enfonce sous les écrans,
+       qui s'écartent en éventail ; les motifs traînent derrière. */
+    .heroName {
+      --py: 0px;
+      animation: vt-rise 0.9s var(--ease-out) both, vt-hero-out linear both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 110vh;
+      --out-y: 9cqw;
+    }
+    .heroArt .shot {
+      --sway: 2.4deg;
+      animation: vt-toss 0.85s var(--ease-out) both, vt-hero-out linear both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 120vh;
+    }
+    .heroArt .wavebox {
+      --out-y: 12cqw;
+      animation: vt-hero-out linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 120vh;
+    }
+    .heroArt .crosses path {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: vt-spin linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 140vh;
+    }
+
+    /* Captures : jetées, rebond, puis parallaxe (les téléphones bougent plus que les navigateurs) */
     .project .shot {
-      animation: vt-deal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 38%;
-      animation-timing-function: var(--ease-out);
+      --sway: 2.2deg;
+      --float: 3.6cqw;
+      animation: vt-deal linear both, vt-float linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% cover 42%, cover 0% cover 100%;
+      animation-timing-function: var(--ease-out), linear;
+    }
+    .project .shot.browser {
+      --float: 1.4cqw;
+      --sway: 1.2deg;
     }
     .project .shot:nth-of-type(even) {
-      --toss: -9deg;
+      --toss: -15deg;
+      --sway: -2.2deg;
     }
     .project .shot > .fill {
       animation: vt-power-on linear both;
       animation-timeline: view();
-      animation-range: entry 40% cover 42%;
+      animation-range: entry 45% cover 46%;
     }
-    /* Grands titres de fond : plus lents que les écrans posés dessus */
+    /* Grands titres de fond : plus lents que les écrans, étirés par la vitesse */
     .projectArt > h2,
     .projectTitle {
+      scale: 1 calc(1 + max(var(--vel, 0), var(--vel, 0) * -1) * 0.14);
       animation: vt-depth linear both;
       animation-timeline: view();
       animation-range: cover;
+    }
+    /* Accroches : l'encre monte mot à mot avec le scroll */
+    .scrub {
+      view-timeline: --vt-lead block;
+    }
+    .scrub .word {
+      animation: vt-ink linear both;
+      animation-timeline: --vt-lead;
+      animation-range: cover calc(5% + var(--p) * 22%) cover calc(13% + var(--p) * 22%);
     }
     /* Bandeaux sombres et pastilles : imprimés au passage */
     .project .bandService {
@@ -910,17 +1130,18 @@
       animation-timeline: view();
       animation-range: entry 0% cover 22%;
     }
-    /* Textes : chaque ligne se met au point en entrant (décalage naturel au scroll) */
-    .project .text > *,
+    /* Textes : chaque ligne se met au point en entrant */
+    .project .text > :not(.scrub),
     .othersIntro,
     .cascadeDesc,
     .offersSection > .kicker,
-    .contactCard > p {
+    .step > :not(i),
+    .contactCard > p:not(.scrub),
+    .contactRow {
       animation: vt-type linear both;
       animation-timeline: view();
       animation-range: entry 10% entry 100%;
     }
-    /* Onglets latéraux : glissent depuis le bord */
     .tabRight,
     .tabLeft {
       animation: vt-tab-r linear both;
@@ -930,35 +1151,49 @@
     .tabLeft {
       animation-name: vt-tab-l;
     }
-    /* Textures vivantes : vagues et damier dérivent avec la page */
+    /* Textures : les vagues dérivent, le damier avance case par case (stop-motion) */
     .wavebox > svg {
-      left: -10%;
-      width: 120%;
+      left: -15%;
+      width: 130%;
       animation: vt-drift linear both;
       animation-timeline: view();
       animation-range: cover;
     }
     .checker {
-      animation: vt-checker linear both;
+      animation: vt-checker steps(10) both;
       animation-timeline: view();
       animation-range: cover;
     }
-    /* Titres de section : sortent de leur ligne de base */
+    /* Titres de section */
     .othersTitle,
-    .methodTitle,
-    .methodTitle2,
     .contactTitle {
-      animation: vt-rise linear both;
+      transform-origin: 50% 100%;
+      animation: vt-rise-title linear both;
       animation-timeline: view();
-      animation-range: entry 15% cover 30%;
+      animation-range: entry 10% cover 32%;
       animation-timing-function: var(--ease-out);
     }
-    /* Offres : les cartes se décollent de la page */
-    .card {
-      animation: vt-lift linear both;
+    .methodTitle {
+      animation: vt-slide-l linear both;
       animation-timeline: view();
-      animation-range: entry 30% cover 35%;
+      animation-range: entry 0% cover 38%;
+      animation-timing-function: var(--ease-out);
     }
+    .methodTitle2 {
+      animation: vt-slide-r linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+      animation-timing-function: var(--ease-out);
+    }
+    /* Offres : les cartes tombent l'une après l'autre, légèrement de travers */
+    .card {
+      animation: vt-card linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+      animation-timing-function: var(--ease-out);
+    }
+    .card:nth-child(2) { --tilt: 4deg; animation-range: entry 20% cover 36%; }
+    .card:nth-child(3) { --tilt: -3deg; animation-range: entry 40% cover 42%; }
     /* Méthode : un trait citron remplit la frise au fil de la lecture, chaque point s'allume */
     .frieze {
       view-timeline: --vt-frieze block;
@@ -981,13 +1216,13 @@
       animation: vt-dot linear both;
       animation-timeline: view();
       animation-range: entry 40% cover 25%;
-      animation-timing-function: var(--ease-out);
     }
+    /* Contact : la carte atterrit */
     .contactCard {
-      --clip-r: 5cqw;
-      animation: vt-strip linear both;
+      animation: vt-land linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 30%;
+      animation-range: entry 0% cover 34%;
+      animation-timing-function: var(--ease-out);
     }
   }
 }
@@ -1009,6 +1244,9 @@
   }
   .project {
     margin-top: calc(var(--vt-gap) - var(--trim-s, 0cqw));
+  }
+  .marquee {
+    margin-top: var(--vt-gap);
   }
   .others {
     margin-top: 0;
@@ -1060,7 +1298,7 @@
     height: 145.5cqw !important;
   }
   .heroDeco {
-    translate: 0 4cqw;
+    --hero-shift: 4cqw;
   }
   .text.about {
     max-width: 34em;
@@ -1173,7 +1411,7 @@
     height: calc(173.5cqw + var(--hero-extra)) !important;
   }
   .heroDeco {
-    translate: 0 calc(32cqw + var(--hero-extra));
+    --hero-shift: calc(32cqw + var(--hero-extra));
   }
   .heroName {
     top: 9cqw !important;
