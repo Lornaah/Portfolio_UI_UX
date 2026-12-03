@@ -13,6 +13,9 @@ export const CharacterScreen = lazy(() => loaders.character().then((m) => ({ def
 export const MapScreen = lazy(() => loaders.map().then((m) => ({ default: m.MapScreen })));
 export const AchievementsScreen = lazy(() => loaders.achievements().then((m) => ({ default: m.AchievementsScreen })));
 
+/** Vitrine « ton sur ton » : page autonome, chargée seulement sur /vitrine. */
+export const VitrineScreen = lazy(() => import('./Vitrine/VitrineScreen').then((m) => ({ default: m.VitrineScreen })));
+
 export function preloadGame(): Promise<unknown> {
   return Promise.all(Object.values(loaders).map((load) => load()));
 }
