@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { ImageSlot } from '../../components/ImageSlot';
 import { getImage } from '../../data/assets';
@@ -13,7 +12,6 @@ import {
 import type { VitrineProject } from '../../data/vitrine';
 import { FitText } from './FitText';
 import { OtherProjects } from './OtherProjects';
-import { useVitrineMotion } from './useVitrineMotion';
 import { autourWave, headerWave, sismageWave } from './waves';
 import type { Wave } from './waves';
 import styles from './Vitrine.module.css';
@@ -114,14 +112,11 @@ function Quote({ p, style, right }: { p: VitrineProject; style: CSSProperties; r
 export function VitrineScreen() {
   const { pilates, autour, laeti, sismage } = projects;
   const grain = getImage('vitrine.grain').src;
-  const rootRef = useRef<HTMLDivElement>(null);
-  useVitrineMotion(rootRef);
 
   return (
     <div className={styles.page}>
       <link rel="stylesheet" href={FONTS_HREF} precedence="default" />
-      <div className={styles.progress} aria-hidden="true" />
-      <div className={styles.root} ref={rootRef}>
+      <div className={styles.root}>
         {/* Motif de croix (Laeti) */}
         <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
           <defs>
@@ -171,7 +166,7 @@ export function VitrineScreen() {
               <br />
               {hero.lead[1]}
             </p>
-            <a className={styles.btn} href={hero.cta.href} data-magnetic>{hero.cta.label}</a>
+            <a className={styles.btn} href={hero.cta.href}>{hero.cta.label}</a>
           </div>
           <div className={cx(styles.text, styles.about)} style={at(62, 36, 34)}>
             <span className={styles.kicker}>{hero.aboutKicker}</span>
@@ -319,7 +314,7 @@ export function VitrineScreen() {
                   <a className={styles.contactLink} href={contact.emailHref}>{contact.email}</a>
                   <a className={styles.contactLink} href={contact.phoneHref}>{contact.phone}</a>
                 </div>
-                <a className={cx(styles.btn, styles.contactBtn)} href={contact.emailHref} data-magnetic>{contact.cta}</a>
+                <a className={cx(styles.btn, styles.contactBtn)} href={contact.emailHref}>{contact.cta}</a>
               </div>
             </div>
           </section>
