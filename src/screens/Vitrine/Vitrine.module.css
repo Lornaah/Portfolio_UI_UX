@@ -14,7 +14,7 @@
 .root {
   position: relative;
   isolation: isolate; /* le grain (z-index -1) reste au-dessus du fond, sous le contenu */
-  overflow: hidden;
+  overflow: clip; /* clip, pas hidden : sinon .root devient le conteneur de défilement des animations au scroll */
   container-type: inline-size;
   max-width: var(--vt-max);
   margin: 0 auto;
@@ -245,7 +245,7 @@
 /* ── Motifs décoratifs ──────────────────────────────── */
 .motif {
   position: absolute;
-  overflow: hidden;
+  overflow: clip;
   border-radius: 1cqw;
 }
 .motif > svg {
@@ -275,7 +275,7 @@
 .shot {
   position: absolute;
   margin: 0;
-  overflow: hidden;
+  overflow: clip;
   background: var(--vt-shot);
   border: 0.35cqw solid var(--vt-ink);
   border-radius: 3.4cqw;
@@ -778,6 +778,220 @@
   background-image: var(--grain);
 }
 
+/* ── Motion ─────────────────────────────────────────────
+ * Le contenu est complet sans animation (navigateurs sans scroll-driven animations,
+ * mouvement réduit) : les keyframes ne décrivent que l'état de départ.
+ * Ouverture : l'affiche se compose une fois au chargement.
+ * Au scroll (animation-timeline: view()) : les captures se posent comme des tirages
+ * jetés sur la table puis « s'allument », les grands titres de fond glissent plus
+ * lentement que les écrans (profondeur), les bandeaux s'impriment, les motifs dérivent,
+ * la frise Méthode se remplit au fil de la lecture.
+ * On n'anime que translate / rotate / scale / opacity / clip-path / filter : les
+ * rotations inline des captures (transform) se composent sans conflit.
+ */
+/* clip-path ne s'interpole pas vers none : états de fin explicites, avec de la marge
+   pour les accents et virgules qui débordent des titres */
+@keyframes vt-rise {
+  from { clip-path: inset(-30% -5% 100% -5%); translate: 0 35%; }
+  to { clip-path: inset(-30% -5% -30% -5%); translate: 0 0; }
+}
+@keyframes vt-strip {
+  from { clip-path: inset(0 50% 0 50% round var(--clip-r, 999px)); }
+  to { clip-path: inset(0 0 0 0 round var(--clip-r, 999px)); }
+}
+@keyframes vt-print {
+  from { clip-path: inset(-40% 100% -10% 0 round 4cqw); }
+  to { clip-path: inset(-40% 0 -10% 0 round 4cqw); }
+}
+@keyframes vt-type {
+  from { opacity: 0; translate: 0 8px; filter: blur(8px); }
+}
+@keyframes vt-toss {
+  from { opacity: 0; scale: 1.18; rotate: var(--toss, 7deg); }
+  40% { opacity: 1; }
+}
+@keyframes vt-deal {
+  from { opacity: 0; translate: 0 16cqw; scale: 0.92; rotate: var(--toss, 7deg); }
+  35% { opacity: 1; }
+}
+@keyframes vt-power-on {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes vt-depth {
+  from { translate: 0 5cqw; }
+  to { translate: 0 -5cqw; }
+}
+@keyframes vt-drift {
+  from { translate: -8% 0; }
+  to { translate: 8% 0; }
+}
+@keyframes vt-checker {
+  to { background-position: calc(var(--q) * 6) 0; }
+}
+@keyframes vt-tab-r {
+  from { translate: 100% 0; }
+}
+@keyframes vt-tab-l {
+  from { translate: -100% 0; }
+}
+@keyframes vt-lift {
+  from { translate: 1cqw 1cqw; box-shadow: 0 0 0 var(--vt-lime); }
+}
+@keyframes vt-fill-x {
+  from { scale: 0 1; }
+}
+@keyframes vt-fill-y {
+  from { scale: 1 0; }
+}
+@keyframes vt-dot {
+  from { scale: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Ouverture : JUSTINE monte, la pastille se déroule, l'accroche s'écrit,
+     les captures tombent sur la table, HERAULT s'imprime. */
+  .heroName {
+    animation: vt-rise 0.8s var(--ease-out) both;
+  }
+  .heroPill {
+    animation: vt-strip 0.6s var(--ease-out) 0.25s both;
+  }
+  .heroText > *,
+  .about > * {
+    animation: vt-type 0.5s var(--ease-out) both;
+  }
+  .heroText > :nth-child(1) { animation-delay: 0.35s; }
+  .heroText > :nth-child(2) { animation-delay: 0.45s; }
+  .about > :nth-child(1) { animation-delay: 0.45s; }
+  .about > :nth-child(2) { animation-delay: 0.52s; }
+  .about > :nth-child(3) { animation-delay: 0.6s; }
+  .heroArt .shot {
+    animation: vt-toss 0.7s var(--ease-out) both;
+  }
+  .heroArt .shot:nth-of-type(1) { animation-delay: 0.45s; --toss: -8deg; }
+  .heroArt .shot:nth-of-type(2) { animation-delay: 0.6s; --toss: 10deg; }
+  .heroArt .shot:nth-of-type(3) { animation-delay: 0.52s; --toss: -6deg; }
+  .heroArt .band {
+    animation: vt-print 0.7s var(--ease-out) 0.75s both;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Captures : posées en tournant, puis l'image « s'allume » de haut en bas */
+    .project .shot {
+      animation: vt-deal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+      animation-timing-function: var(--ease-out);
+    }
+    .project .shot:nth-of-type(even) {
+      --toss: -9deg;
+    }
+    .project .shot > .fill {
+      animation: vt-power-on linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 42%;
+    }
+    /* Grands titres de fond : plus lents que les écrans posés dessus */
+    .projectArt > h2,
+    .projectTitle {
+      animation: vt-depth linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    /* Bandeaux sombres et pastilles : imprimés au passage */
+    .project .bandService {
+      animation: vt-print linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+    .project .pill {
+      animation: vt-strip linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    /* Textes : chaque ligne se met au point en entrant (décalage naturel au scroll) */
+    .project .text > *,
+    .othersIntro,
+    .cascadeDesc,
+    .offersSection > .kicker,
+    .contactCard > p {
+      animation: vt-type linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
+    /* Onglets latéraux : glissent depuis le bord */
+    .tabRight,
+    .tabLeft {
+      animation: vt-tab-r linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+    .tabLeft {
+      animation-name: vt-tab-l;
+    }
+    /* Textures vivantes : vagues et damier dérivent avec la page */
+    .wavebox > svg {
+      left: -10%;
+      width: 120%;
+      animation: vt-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .checker {
+      animation: vt-checker linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    /* Titres de section : sortent de leur ligne de base */
+    .othersTitle,
+    .methodTitle,
+    .methodTitle2,
+    .contactTitle {
+      animation: vt-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 30%;
+      animation-timing-function: var(--ease-out);
+    }
+    /* Offres : les cartes se décollent de la page */
+    .card {
+      animation: vt-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 35%;
+    }
+    /* Méthode : un trait citron remplit la frise au fil de la lecture, chaque point s'allume */
+    .frieze {
+      view-timeline: --vt-frieze block;
+    }
+    .friezeBar::after {
+      content: '';
+      position: absolute;
+      left: 1.4cqw;
+      right: 1.4cqw;
+      top: calc(50% - 0.2cqw);
+      height: 0.4cqw;
+      border-radius: inherit;
+      background: var(--vt-lime);
+      transform-origin: left;
+      animation: vt-fill-x linear both;
+      animation-timeline: --vt-frieze;
+      animation-range: entry 60% cover 55%;
+    }
+    .stepDot {
+      animation: vt-dot linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 25%;
+      animation-timing-function: var(--ease-out);
+    }
+    .contactCard {
+      --clip-r: 5cqw;
+      animation: vt-strip linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
 /* ── Trois paliers ──────────────────────────────────────
  * PC (≥ 1024 px)        : composition éditoriale, textes posés sur les visuels.
  * Tablette (640–1023 px) : mêmes visuels, textes et pastilles remis dans le flux,
@@ -923,6 +1137,16 @@
   .step::before {
     display: none;
   }
+  .friezeBar::after {
+    left: calc(50% - 1px);
+    right: auto;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    height: auto;
+    transform-origin: top;
+    animation-name: vt-fill-y;
+  }
   /* Point de 8 px centré sur la barre de 12 px */
   .stepDot {
     left: -32px;
@@ -975,6 +1199,7 @@
     translate: 0 3.5cqw;
   }
   .pill.chip {
+    --clip-r: 24px;
     flex-wrap: wrap;
     justify-content: center;
     gap: 6px 12px;
