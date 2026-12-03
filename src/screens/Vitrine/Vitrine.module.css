@@ -13,6 +13,7 @@
 
 .root {
   position: relative;
+  isolation: isolate; /* le grain (z-index -1) reste au-dessus du fond, sous le contenu */
   overflow: hidden;
   container-type: inline-size;
   max-width: var(--vt-max);
@@ -676,10 +677,11 @@
 }
 
 /* Grain papier, en multiplication sur toute la page */
+/* Grain papier : sur le fond crème seulement, jamais sur le texte ni les captures */
 .grain {
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: -1;
   pointer-events: none;
   mix-blend-mode: multiply;
   opacity: 0.16;
@@ -719,6 +721,7 @@
   }
   .projectArt {
     height: var(--art-m) !important;
+    margin-top: calc(-1 * var(--art-up, 0cqw));
   }
   /* Pastilles de tags et bandeaux de prestation : dans le flux, sous les captures */
   .chip {

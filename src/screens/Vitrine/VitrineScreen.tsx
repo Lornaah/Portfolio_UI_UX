@@ -244,7 +244,7 @@ export function VitrineScreen() {
 
           {/* ── 04 · Sismage ── */}
           <section className={styles.block} aria-label={sismage.name}>
-            <div className={cx(styles.art, styles.projectArt)} style={{ height: '97cqw', '--art-m': '71cqw' } as CSSProperties}>
+            <div className={cx(styles.art, styles.projectArt)} style={{ height: '97cqw', '--art-m': '72cqw', '--art-up': '14cqw' } as CSSProperties}>
               <Tab label={sismage.tab} side="left" top={24} />
               <h2 className={styles.abs} aria-label={sismage.name} style={at(4, 54, 92)}>
                 <FitText height={164} y={160} size={208}>SISMAGE</FitText>
