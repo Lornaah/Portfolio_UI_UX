@@ -794,10 +794,6 @@
   .price {
     white-space: nowrap;
   }
-  .friezeGrid {
-    grid-template-columns: repeat(2, 1fr);
-    row-gap: 40px;
-  }
 }
 
 /* Tablette étroite : trois cartes côte à côte seraient trop serrées */
@@ -805,6 +801,43 @@
   .offers {
     grid-template-columns: 1fr;
     max-width: 520px;
+  }
+}
+
+/* Méthode : sous 820 px, frise verticale (barre à gauche, étapes empilées) */
+@container (max-width: 819px) {
+  .frieze {
+    margin-top: 28px;
+    padding-left: 44px;
+  }
+  .friezeBar {
+    right: auto;
+    bottom: 0;
+    width: 22px;
+    height: auto;
+  }
+  .friezeGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .step {
+    padding: 0;
+    gap: 8px;
+  }
+  .step::before {
+    display: none;
+  }
+  .stepDot {
+    left: -39px;
+    top: 2px;
+    width: 12px;
+    height: 12px;
+  }
+  .stepTitle {
+    font-size: clamp(30px, 6cqw, 40px);
+  }
+  .step .body {
+    max-width: 34em;
   }
 }
 
@@ -906,33 +939,6 @@
   .cascadeDesc,
   .othersIntro {
     max-width: none;
-  }
-  .frieze {
-    margin-top: 28px;
-    padding-left: 44px;
-  }
-  .friezeBar {
-    right: auto;
-    bottom: 0;
-    width: 22px;
-    height: auto;
-  }
-  .friezeGrid {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .step {
-    padding: 0;
-    gap: 8px;
-  }
-  .step::before {
-    display: none;
-  }
-  .stepDot {
-    left: -39px;
-    top: 2px;
-    width: 12px;
-    height: 12px;
   }
   .pill {
     gap: 4px;
