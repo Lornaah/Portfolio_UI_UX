@@ -1,8 +1,8 @@
 /*
  * Vitrine « ton sur ton ».
  * Toutes les mesures sont en cqw (largeur du conteneur .root, 1100 px max) :
- * la composition éditoriale garde ses proportions de 700 à 1100 px,
- * puis se réorganise en une colonne sous 700 px (@container plus bas).
+ * la composition éditoriale garde ses proportions de 1024 à 1100 px ;
+ * tablette et mobile la réorganisent (paliers @container en fin de fichier).
  */
 
 .page {
@@ -65,7 +65,7 @@
 .block h2 {
   color: var(--vt-title-soft);
 }
-.mobileOnly {
+.navShort {
   display: none;
 }
 .row {
@@ -688,8 +688,15 @@
   background-image: var(--grain);
 }
 
-/* ── Une colonne sous 700 px ────────────────────────── */
-@container (max-width: 700px) {
+/* ── Trois paliers ──────────────────────────────────────
+ * PC (≥ 1024 px)        : composition éditoriale, textes posés sur les visuels.
+ * Tablette (640–1023 px) : mêmes visuels, textes et pastilles remis dans le flux,
+ *                          texte et témoignage côte à côte.
+ * Mobile (< 640 px)      : une colonne.
+ */
+
+/* Tablette et mobile : les textes quittent la composition */
+@container (max-width: 1023px) {
   .text {
     position: static !important;
     width: auto !important;
@@ -699,6 +706,107 @@
   .text:last-child {
     padding-bottom: 36px;
   }
+  /* Onglets latéraux : ils mordraient sur les textes */
+  .tab {
+    display: none;
+  }
+  .projectArt {
+    height: var(--art-m) !important;
+    margin-top: calc(-1 * var(--art-up, 0cqw));
+  }
+  /* Pastilles de tags et bandeaux de prestation : dans le flux, sous les captures */
+  .chip {
+    position: static !important;
+    margin: 18px 4cqw 0;
+  }
+  .text.heroText {
+    position: absolute !important;
+    left: 4cqw !important;
+    width: 92cqw !important;
+    padding: 0;
+  }
+  .text.about,
+  .text.about:last-child {
+    margin: 24px 4cqw 36px;
+    padding: 0 0 0 14px;
+    border-left-width: 3px;
+  }
+}
+
+/* Menu : accroche courte dès que la ligne devient étroite */
+@container (max-width: 899px) {
+  .navLong {
+    display: none;
+  }
+  .navShort {
+    display: inline;
+  }
+}
+
+/* Tablette */
+@container (min-width: 640px) and (max-width: 1023px) {
+  /* L'accroche occupe plus de hauteur qu'au PC : les visuels descendent d'autant */
+  .heroArt {
+    height: 145.5cqw !important;
+  }
+  .heroDeco {
+    translate: 0 4cqw;
+  }
+  .text.about {
+    max-width: 34em;
+  }
+  /* Texte à gauche, témoignage à droite */
+  .project {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .project > * {
+    grid-column: 1 / -1;
+  }
+  .project > .text {
+    grid-column: 1;
+    padding-right: 3cqw;
+  }
+  .project > .quoteBlock {
+    grid-column: 2;
+    padding: 22px 4cqw 36px 3cqw;
+  }
+  .project > .chip {
+    justify-self: start;
+  }
+  .project > .pill.chip {
+    justify-self: stretch;
+  }
+  .project > .text:not(.quoteBlock) {
+    padding-bottom: 36px;
+  }
+  .offers {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .card {
+    padding: 20px;
+  }
+  .price {
+    white-space: nowrap;
+  }
+  .friezeGrid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 40px;
+  }
+}
+
+/* Tablette étroite : trois cartes côte à côte seraient trop serrées */
+@container (min-width: 640px) and (max-width: 819px) {
+  .offers {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+  }
+}
+
+/* Mobile */
+@container (max-width: 639px) {
   .desktopOnly {
     display: none !important;
   }
@@ -710,23 +818,14 @@
   .heroDeco {
     translate: 0 calc(32cqw + var(--hero-extra));
   }
-  .mobileOnly {
-    display: inline;
-  }
   .heroName {
     top: 9cqw !important;
   }
   .heroPill {
     top: 29.5cqw !important;
   }
-  .projectArt {
-    height: var(--art-m) !important;
-    margin-top: calc(-1 * var(--art-up, 0cqw));
-  }
-  /* Pastilles de tags et bandeaux de prestation : dans le flux, sous les captures */
-  .chip {
-    position: static !important;
-    margin: 18px 4cqw 0;
+  .text.heroText {
+    top: 41cqw !important;
   }
   .pill.chip {
     flex-wrap: wrap;
@@ -736,13 +835,6 @@
   }
   .bandService.chip {
     width: 64cqw !important;
-  }
-  .text.heroText {
-    position: absolute !important;
-    left: 4cqw !important;
-    top: 41cqw !important;
-    width: 92cqw !important;
-    padding: 0;
   }
   .quoteRight {
     align-items: flex-start;
@@ -797,12 +889,6 @@
   .cascadeDesc,
   .othersIntro {
     max-width: none;
-  }
-  .text.about,
-  .text.about:last-child {
-    margin: 18px 4cqw 36px;
-    padding: 0 0 0 14px;
-    border-left-width: 3px;
   }
   .frieze {
     margin-top: 28px;
