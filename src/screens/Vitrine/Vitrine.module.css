@@ -779,23 +779,25 @@
 }
 
 /* ── Apparition des mockups au scroll ───────────────────
- * Seule animation de la page : chaque mockup (cadre compris, pas son contenu) se pose
- * une fois en entrant dans la fenêtre. [data-reveal] et [data-shown] sont posés par
- * useShotReveal ; sans eux les mockups sont visibles normalement.
- * scale / rotate s'ajoutent à la rotation inline (transform) sans la remplacer.
+ * Seule animation de la page : chaque mockup (cadre compris, pas son contenu) arrive
+ * une fois depuis le bord le plus proche (--side), en tournant, et se pose avec un léger
+ * dépassement. [data-reveal], [data-shown] et --side sont posés par useShotReveal ;
+ * sans eux les mockups sont visibles normalement.
+ * translate / rotate s'ajoutent à la rotation inline (transform) sans la remplacer ;
+ * --hero-shift garde le décalage des captures de l'en-tête en tablette et mobile.
  */
 .root[data-reveal] .shot {
   opacity: 0;
-  scale: 0.86;
-  rotate: 5deg;
-  transition: opacity 0.45s ease-out, scale 0.7s var(--ease-out), rotate 0.7s var(--ease-out);
-}
-.root[data-reveal] .shot:nth-of-type(even) {
-  rotate: -5deg;
+  translate: calc(var(--side, 1) * 75cqw) var(--hero-shift, 0px);
+  rotate: calc(var(--side, 1) * 32deg);
+  transition:
+    opacity 0.3s ease-out,
+    translate 0.9s cubic-bezier(0.22, 1.25, 0.36, 1),
+    rotate 0.9s cubic-bezier(0.22, 1.35, 0.36, 1);
 }
 .root[data-reveal] .shot[data-shown] {
   opacity: 1;
-  scale: 1;
+  translate: 0 var(--hero-shift, 0px);
   rotate: 0deg;
 }
 
@@ -867,7 +869,8 @@
     height: 145.5cqw !important;
   }
   .heroDeco {
-    translate: 0 4cqw;
+    --hero-shift: 4cqw;
+    translate: 0 var(--hero-shift);
   }
   .text.about {
     max-width: 34em;
@@ -970,7 +973,8 @@
     height: calc(173.5cqw + var(--hero-extra)) !important;
   }
   .heroDeco {
-    translate: 0 calc(32cqw + var(--hero-extra));
+    --hero-shift: calc(32cqw + var(--hero-extra));
+    translate: 0 var(--hero-shift);
   }
   .heroName {
     top: 9cqw !important;

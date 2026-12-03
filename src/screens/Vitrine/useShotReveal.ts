@@ -1,39 +1,78 @@
 import { useLayoutEffect } from 'react';
 import type { RefObject } from 'react';
 
-const STAGGER_MS = 140;
+const STAGGER_MS = 160;
+/** Part du mockup (en hauteur) qui doit être dans la fenêtre pour qu'il arrive. */
+const ENTER = 0.08;
+/** Marge en bas de la fenêtre, en part de sa hauteur. */
+const BOTTOM_MARGIN = 0.06;
+
+interface Slot {
+  el: HTMLElement;
+  top: number;
+  height: number;
+  left: number;
+}
 
 /**
- * Apparition des mockups (`[data-shot]`) au scroll : chacun apparaît une seule fois quand il
- * entre dans la fenêtre ; ceux qui arrivent ensemble se suivent à 140 ms d'écart.
- * `data-reveal` n'est posé sur la racine que si l'animation peut jouer : sans JS, sans
- * IntersectionObserver ou en mouvement réduit, les mockups restent simplement visibles.
+ * Apparition des mockups (`[data-shot]`) au scroll : chacun arrive une seule fois, depuis le
+ * bord le plus proche (`--side`), quand sa place d'origine entre dans la fenêtre ; ceux qui
+ * arrivent ensemble se suivent à 160 ms d'écart.
+ * Les places sont mesurées avant tout décalage : un mockup encore hors champ sur le côté
+ * n'empêche donc pas son déclenchement.
+ * `data-reveal` n'est posé sur la racine que si l'animation peut jouer : sans JS ou en
+ * mouvement réduit, les mockups restent simplement visibles.
  */
 export function useShotReveal(rootRef: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    root.setAttribute('data-reveal', '');
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
-          .forEach((e, i) => {
-            const el = e.target as HTMLElement;
-            el.style.transitionDelay = `${i * STAGGER_MS}ms`;
-            el.setAttribute('data-shown', '');
-            io.unobserve(el);
-          });
-      },
-      // Apparaît dès qu'une bonne bande du mockup est dans la fenêtre (même au chargement)
-      { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
-    );
-    root.querySelectorAll('[data-shot]').forEach((el) => io.observe(el));
+    let pending: Slot[] = [];
+    const measure = () => {
+      const wasRevealing = root.hasAttribute('data-reveal');
+      root.removeAttribute('data-reveal');
+      const mid = root.getBoundingClientRect().left + root.clientWidth / 2;
+      pending = [...root.querySelectorAll<HTMLElement>('[data-shot]:not([data-shown])')].map((el) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--side', r.left + r.width / 2 < mid ? '-1' : '1');
+        return { el, top: r.top + window.scrollY, height: r.height, left: r.left };
+      });
+      if (wasRevealing || pending.length) root.setAttribute('data-reveal', '');
+    };
+
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const viewTop = window.scrollY;
+      const viewBottom = viewTop + window.innerHeight * (1 - BOTTOM_MARGIN);
+      const due = pending.filter((s) => s.top + s.height * ENTER < viewBottom && s.top + s.height > viewTop);
+      if (!due.length) return;
+      due
+        .sort((a, b) => a.top - b.top || a.left - b.left)
+        .forEach((s, i) => {
+          s.el.style.transitionDelay = `${i * STAGGER_MS}ms`;
+          s.el.setAttribute('data-shown', '');
+        });
+      pending = pending.filter((s) => !due.includes(s));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    const onResize = () => {
+      measure();
+      schedule();
+    };
+
+    measure();
+    check();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', onResize);
 
     return () => {
-      io.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(frame);
       root.removeAttribute('data-reveal');
     };
   }, [rootRef]);
