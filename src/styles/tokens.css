@@ -139,4 +139,19 @@
   --font-vt-display: 'Black Han Sans', 'Anton', sans-serif;
   --font-vt-condensed: 'Anton', sans-serif;
   --font-vt-body: 'Space Grotesk', system-ui, sans-serif;
+
+  /* Ressorts figés en linear() (motion `spring()`, générés une fois, aucun coût à l'exécution).
+     Épingle : tirage posé sur sa punaise (raideur 210, amortissement 20, masse 1,15 : ~7 % de dépassement).
+     Papier : ombre imprimée qui claque (raideur 520, amortissement 28, masse 0,8). */
+  --ease-pin: linear(0, 0.0749, 0.2452, 0.4474, 0.6402, 0.8011, 0.9214, 1.0019, 1.0481, 1.0683, 1.0705, 1.0622, 1.0488, 1.0344, 1.0213, 1.0108, 1.0033, 0.9985, 0.9959, 0.995, 0.9951, 0.9959, 0.9969, 0.9979, 0.9988, 0.9994, 0.9999, 1);
+  --ease-pin-dur: 850ms;
+  --ease-paper: linear(0, 0.2166, 0.5762, 0.8519, 0.9985, 1.0482, 1.0471, 1.0295, 1.0128, 1.0025, 0.9981, 1, 0.9981, 0.999, 0.9997, 1, 1);
+  --ease-paper-dur: 500ms;
+}
+/* Navigateurs sans linear() : courbes de Bézier approchantes */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-pin: cubic-bezier(0.22, 1.3, 0.36, 1);
+    --ease-paper: cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
 }

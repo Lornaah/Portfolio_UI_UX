@@ -6,19 +6,21 @@
  */
 
 .page {
+  position: relative;
+  isolation: isolate; /* le grain (z-index -1) reste au-dessus du fond, sous le contenu */
   min-height: 100vh;
   background: var(--vt-bg);
   color: var(--vt-ink);
+  /* Place laissée au sommaire flottant (barre de 56 px posée à 20 px du bas) */
+  --dock-safe: calc(76px + 2rem);
 }
 
 .root {
   position: relative;
-  isolation: isolate; /* le grain (z-index -1) reste au-dessus du fond, sous le contenu */
   overflow: clip;
   container-type: inline-size;
   max-width: var(--vt-max);
   margin: 0 auto;
-  background: var(--vt-bg);
   color: var(--vt-ink);
   font-family: var(--font-vt-body);
   /* Un seul écart entre sections (règle 9) : 64 px mobile → 110 px PC */
@@ -112,7 +114,7 @@
   margin: 0;
   text-wrap: pretty;
   color: var(--vt-ink);
-  font: italic var(--fw-medium) 16px / 1.5 var(--font-vt-body);
+  font: var(--fw-medium) 16px / 1.5 var(--font-vt-body); /* pas d'italique de synthèse (la fonte n'en a pas) */
 }
 .keyword {
   text-wrap: balance;
@@ -140,6 +142,7 @@
 }
 .aboutHighlight {
   margin: 0;
+  text-wrap: balance;
   color: var(--vt-ink);
   font: var(--fw-medium) clamp(16px, 1.6cqw, 18px) / 1.55 var(--font-vt-body);
 }
@@ -268,15 +271,55 @@
   stroke: var(--vt-lime);
 }
 
-/* ── Captures (téléphone ou navigateur) ─────────────── */
+/* ── Captures (téléphone ou navigateur) ─────────────────
+ * La figure garde les cotes de la composition (la marge interne tient la place du cadre)
+ * et porte l'apparition ; le tirage intérieur porte les gestes (éventail, glisser) et
+ * contient l'ombre imprimée (.shotPrint, aplat citron décalé en translate, composité)
+ * sous le cadre et l'image (.shotClip).
+ * --print (cartes, sommaire) : 0 (ombre à plat, sous le support) → 1 (décalage plein).
+ */
+@property --print {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 .shot {
+  --shadow: 1.2cqw;
   position: absolute;
   margin: 0;
+  padding: 0.35cqw;
+  border-radius: 3.4cqw;
+}
+.shotInner {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.shotPrint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--vt-lime);
+  translate: var(--shadow) var(--shadow);
+}
+.shotClip {
+  position: absolute;
+  inset: 0;
   overflow: clip;
   background: var(--vt-shot);
   border: 0.35cqw solid var(--vt-ink);
-  border-radius: 3.4cqw;
-  box-shadow: 1cqw 1cqw 0 var(--vt-lime);
+  border-radius: inherit;
+}
+.root .shotClip {
+  box-sizing: border-box;
+}
+/* En-tête : ombre plus courte, qui suit la lumière (--sx, éventail de HeroHand ;
+   transform, sans transition, s'ajoute au translate de l'impression) */
+.heroArt .shot {
+  --shadow: 0.9cqw;
+}
+.heroArt .shotPrint {
+  transform: translateX(var(--sx, 0px));
 }
 .root .fill {
   position: absolute;
@@ -287,9 +330,12 @@
 }
 .browser {
   border-radius: 1.4cqw;
+  padding-top: 2.6cqw;
+}
+.browser .shotClip {
   border-top-width: 2.6cqw;
 }
-.browser::before {
+.browser .shotClip::before {
   content: '';
   position: absolute;
   z-index: 2;
@@ -313,6 +359,82 @@
   letter-spacing: 0.1em;
   text-align: center;
   text-transform: uppercase;
+}
+
+/* Punaise des captures qu'on peut décrocher (DraggableShot) : elle s'imprime avec l'ombre */
+.pin {
+  position: absolute;
+  z-index: 1;
+  top: -0.8cqw;
+  right: -0.8cqw;
+  display: grid;
+  place-items: center;
+  width: 1.6cqw;
+  height: 1.6cqw;
+  border-radius: 0.3cqw;
+  background: var(--vt-lime);
+  box-shadow: 0.3cqw 0.3cqw 0 var(--vt-ink);
+  pointer-events: none;
+}
+.pin svg {
+  width: 80%;
+  height: 80%;
+  fill: none;
+  stroke: var(--vt-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Fil d'inspection (Sismage) : du coin du détail au point agrandi */
+.leader {
+  position: absolute;
+  z-index: 4;
+  overflow: visible;
+  pointer-events: none;
+}
+.leader path {
+  fill: none;
+  stroke: var(--vt-ink);
+  stroke-width: 0.25;
+  stroke-linecap: round;
+}
+.leader rect {
+  fill: var(--vt-lime);
+  stroke: var(--vt-ink);
+  stroke-width: 0.2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Tapis (Pilates) : --roll = part déroulée ; --edge = rebord prune du rouleau, visible en cours de route */
+@property --roll {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 100%;
+}
+@property --edge {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.unroll {
+  clip-path: inset(0 calc(100% - var(--roll)) 0 0);
+}
+.unroll::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--roll) - 0.6cqw);
+  width: 0.6cqw;
+  background: var(--vt-deep);
+  scale: var(--edge) 1;
+}
+/* Croix (Laeti) : une colonne = un coup de tampon */
+.stampCol {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 /* ── Onglet vertical de numérotation ────────────────── */
@@ -345,14 +467,83 @@
   left: 0;
   border-radius: 0 1.7cqw 1.7cqw 0;
 }
+/* Au-delà de la colonne, le papier continue (grain bord à bord) : un onglet coupé net au bord
+   de la colonne paraîtrait rogné. Il s'arrondit alors des deux côtés, posé dans la colonne. */
+@media (min-width: 1120px) {
+  .tab {
+    border-radius: 1.7cqw;
+  }
+}
+/* Languette : l'onglet du chapitre courant (data-current, posé par le sommaire) sort une
+   bande citron côté bord de page, comme un intercalaire qu'on tire. Le libellé ne bouge pas. */
+.tab::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: max(3px, 0.8cqw);
+  height: 6cqw;
+  margin-top: -3cqw;
+  background: var(--vt-lime);
+  scale: 0 1;
+}
+.tabRight::after {
+  right: 0;
+  transform-origin: right center;
+}
+.tabLeft::after {
+  left: 0;
+  transform-origin: left center;
+}
+[data-current] .tab::after {
+  scale: 1 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab::after {
+    transition: scale 260ms var(--ease-paper);
+  }
+}
 
 /* ── Sections en flux ───────────────────────────────── */
 .section {
   position: relative;
   padding: var(--vt-gap) 4cqw 0;
 }
-.section:last-child {
-  padding-bottom: var(--vt-gap);
+/* Pied de page : reprise du bandeau HERAULT, ligne d'atelier et pastille « haut de page ».
+   Le sommaire s'efface dessus ; la marge du bas lui laisse tout de même sa place. */
+.foot {
+  position: relative;
+  padding: var(--vt-gap) 4cqw max(4cqw, var(--dock-safe));
+}
+.band.footBand {
+  position: relative;
+  inset: auto;
+  padding: 3.6cqw 3cqw 2.2cqw;
+}
+.footRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 4cqw;
+  margin-top: 3cqw;
+}
+.root .sticker {
+  --stamp-c: var(--vt-ink);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(56px, 7cqw, 80px);
+  height: clamp(56px, 7cqw, 80px);
+  border-radius: max(8px, 1cqw);
+  background: var(--vt-lime);
+  color: var(--vt-ink);
+}
+.sticker svg {
+  width: 45%;
+  height: 45%;
+}
+.sticker:focus-visible {
+  outline: 3px solid var(--vt-ink);
+  outline-offset: 4px;
 }
 /* Projets : chaque composition a son propre vide en haut (--trim-d / --trim-s, en cqw,
    vide du haut de la section + vide du bas de la précédente) ; on le retranche
@@ -369,7 +560,7 @@
 
 .othersTitle {
   margin: 0;
-  color: var(--vt-title);
+  color: var(--vt-title-soft); /* même mauve que les titres de projet */
 }
 .othersIntro {
   max-width: 46cqw;
@@ -383,10 +574,17 @@
   margin-top: 3cqw;
   touch-action: pan-y;
   user-select: none;
+  /* Glisser (OtherProjects) : la cascade suit le pointeur au quart, 3cqw au plus.
+     transform, pas translate : translate appartient à l'apparition. */
+  transform: translateX(clamp(-3cqw, var(--drag-x, 0px), 3cqw));
 }
 .slide {
+  --w: 0cqw;
+  --peek: 0cqw;
+  --peek-dur: var(--slide-dur);
   position: relative;
   flex: none;
+  width: calc(var(--w) + var(--peek));
   margin: 0 0.7cqw;
   overflow: hidden;
   background: var(--vt-shot);
@@ -394,38 +592,52 @@
   border-radius: 2cqw;
   cursor: pointer;
   transition:
-    width var(--slide-dur) var(--ease-out),
+    width var(--peek-dur) var(--ease-out),
     margin var(--slide-dur) var(--ease-out),
     border-width var(--slide-dur) var(--ease-out),
     border-radius var(--slide-dur) var(--ease-out),
-    box-shadow var(--slide-dur) var(--ease-out);
+    box-shadow var(--peek-dur) var(--ease-out),
+    scale 0.12s var(--ease-out);
 }
 .root .slide {
   box-sizing: border-box;
 }
+.slide img {
+  -webkit-user-drag: none; /* le glisser natif de l'image couperait le geste */
+}
 /* 4e tranche : invisible, sert d'entrée et de sortie à la cascade */
 .slide4 {
-  width: 0;
   margin: 0;
   border-width: 0;
   border-radius: 1cqw;
 }
 .slide3 {
-  width: 2.4cqw;
+  --w: 2.4cqw;
   border-radius: 1cqw;
 }
 .slide2 {
-  width: 5cqw;
+  --w: 5cqw;
   border-radius: 1.4cqw;
 }
 .slide1 {
-  width: 9cqw;
+  --w: 9cqw;
 }
 .slideOn {
-  width: 49cqw;
+  --w: 49cqw;
   overflow: visible;
   box-shadow: 1cqw 1cqw 0 var(--vt-lime);
   cursor: default;
+}
+/* Tranche fermée survolée : elle dépasse d'1cqw et prend une ombre courte (elle s'ouvre au clic) */
+@media (hover: hover) and (pointer: fine) {
+  :is(.slide1, .slide2, .slide3):hover {
+    --peek: 1cqw;
+    --peek-dur: 220ms;
+    box-shadow: 0.4cqw 0.4cqw 0 var(--vt-lime);
+  }
+}
+:is(.slide1, .slide2, .slide3):active {
+  scale: 0.98;
 }
 .slide .slideImage {
   position: absolute;
@@ -436,21 +648,13 @@
 .slideOn .slideImage {
   border-radius: 1.7cqw;
 }
-/* Légende et libellé provisoire : seulement sur la carte ouverte, en fondu une fois dépliée */
-.slide .caption,
-.slide .shotLabel {
-  opacity: 0;
-  transform: translateY(0.8cqw);
-  transition: opacity 0.15s var(--ease-out), transform 0.15s var(--ease-out);
-}
-.slideOn .caption,
-.slideOn .shotLabel {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.35s var(--ease-out) 0.35s, transform 0.35s var(--ease-out) 0.35s;
-}
+/* Légende, seulement sur la carte ouverte. Une fois la carte dépliée, sa plaque sombre
+   se dévoile en volet (clip-path, 320 ms) ; le texte, lui, ne bouge ni ne fond jamais :
+   il s'affiche d'un coup à la fin du volet (et disparaît d'un coup à la fermeture).
+   Le libellé provisoire s'affiche d'un coup, carte dépliée. */
 .caption {
   position: absolute;
+  isolation: isolate; /* la plaque (z-index -1) reste sous le texte */
   left: 1.6cqw;
   bottom: 1.6cqw;
   display: flex;
@@ -461,8 +665,39 @@
   max-width: 42cqw;
   padding: 1.3cqw 1.8cqw 1.4cqw;
   border-radius: 0.85cqw;
-  background: var(--vt-ink);
   color: var(--vt-bg);
+}
+.caption::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--vt-ink);
+  clip-path: inset(0 100% 0 0);
+}
+.slideOn .caption::before {
+  clip-path: inset(0 0 0 0);
+}
+.slide .caption > *,
+.slide .shotLabel {
+  opacity: 0;
+}
+.slideOn .caption > *,
+.slideOn .shotLabel {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slideOn .caption::before {
+    transition: clip-path 320ms cubic-bezier(0.65, 0, 0.35, 1) var(--slide-dur);
+  }
+  /* Durée nulle : un seul pas, à la fin du volet */
+  .slideOn .caption > * {
+    transition: opacity 0s linear calc(var(--slide-dur) + 320ms);
+  }
+  .slideOn .shotLabel {
+    transition: opacity 0s linear var(--slide-dur);
+  }
 }
 .captionNumber {
   color: var(--vt-lime);
@@ -507,6 +742,7 @@
   display: none;
 }
 .snapCard {
+  --print: 1;
   display: flex;
   flex: none;
   flex-direction: column;
@@ -515,7 +751,15 @@
   border: 2px solid var(--vt-ink);
   border-radius: 18px;
   background: var(--vt-bg);
+  box-shadow: calc(var(--print) * 6px) calc(var(--print) * 6px) 0 var(--vt-lime);
   scroll-snap-align: start;
+}
+/* Carte posée (visible à 60 %, OtherProjects) : son ombre s'imprime 70 ms après ; les autres à plat */
+.root[data-reveal] .snapCard:not([data-printed]) {
+  --print: 0;
+}
+.root[data-reveal] .snapCard[data-printed] {
+  transition: --print var(--ease-paper-dur) var(--ease-paper) 70ms;
 }
 .snapImage {
   position: relative;
@@ -625,6 +869,8 @@
   margin-top: 3cqw;
 }
 .card {
+  --print: 1;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 1.2cqw;
@@ -632,10 +878,38 @@
   border: 0.35cqw solid var(--vt-ink);
   border-radius: 3.4cqw;
   background: var(--vt-bg);
-  box-shadow: 1cqw 1cqw 0 var(--vt-lime);
+  box-shadow: calc(var(--print) * 1cqw) calc(var(--print) * 1cqw) 0 var(--vt-lime);
+}
+/* Carte prise en main (pointeur fin) : elle se soulève, l'ombre s'allonge ; pressée, elle s'aplatit.
+   transform, pas translate : translate appartient à l'apparition. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    --print: 2.3;
+    transform: translate(-0.3cqw, -0.3cqw);
+  }
+  .card:active {
+    --print: 0.5;
+    transform: none;
+  }
 }
 .cardTitle {
   margin: 0;
+}
+/* Punaise des cartes (offres, contact) : c'est elle qui arrive (pop), la carte reste en place */
+.cardPin {
+  position: absolute;
+  top: calc(-0.5 * clamp(14px, 2.2cqw, 26px));
+  right: 12%;
+  width: clamp(14px, 2.2cqw, 26px);
+  aspect-ratio: 1;
+  border: max(2px, 0.3cqw) solid var(--vt-ink);
+  border-radius: max(3px, 0.4cqw);
+  background: var(--vt-lime);
+  transform: rotate(calc(var(--pin-r, -6) * 1deg));
+  pointer-events: none;
+}
+.contactPin {
+  border-color: var(--vt-bg);
 }
 .card .body {
   font-size: clamp(15px, calc(1.5cqw - 1px), 16px);
@@ -703,12 +977,60 @@
   border-radius: 50%;
   background: var(--vt-lime);
 }
+/* Repère : un carré citron à l'ombre dure, le même objet sur la frise et dans le sommaire */
+.marker {
+  position: absolute;
+  width: var(--m-size);
+  height: var(--m-size);
+  border-radius: calc(var(--m-size) / 6);
+  background: var(--vt-lime);
+  box-shadow: var(--m-shadow) var(--m-shadow) 0 var(--vt-ink);
+  pointer-events: none;
+}
+/* Frise : il n'existe qu'avec le défilement suivi (useFriezeMarker), jamais en mouvement réduit */
+.friezeMarker {
+  --m-size: 1.4cqw;
+  --m-shadow: 0.3cqw;
+  display: none;
+  left: 0;
+  top: 0.6cqw;
+  translate: var(--frieze-m, 0px) 0;
+}
+.frieze[data-tracking] .friezeMarker {
+  display: block;
+}
+.root[data-reveal] .friezeBar:not([data-shown]) ~ .friezeMarker {
+  visibility: hidden;
+}
+/* Étapes pas encore atteintes : tige repliée en amorce, point éteint (le texte ne bouge pas) */
+.step::before {
+  transform-origin: center top;
+}
+.frieze[data-tracking] .step:not([data-reached])::before {
+  scale: 1 0.15;
+}
+.frieze[data-tracking] .step:not([data-reached]) .stepDot {
+  background: var(--vt-title);
+}
+@keyframes vt-reach {
+  50% { transform: scale(1.25); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step::before {
+    transition: scale 260ms var(--ease-paper);
+  }
+  /* transform, pas scale : scale appartient à l'apparition du point */
+  .frieze[data-tracking] .step[data-reached] .stepDot {
+    animation: vt-reach 260ms var(--ease-paper);
+  }
+}
 .stepTitle {
   margin: 0;
 }
 
 /* Contact */
 .contactCard {
+  position: relative;
   padding: 6cqw 5cqw;
   border-radius: 5cqw;
   background: var(--vt-ink);
@@ -751,20 +1073,43 @@
   color: var(--vt-lime);
 }
 .root .contactBtn {
+  --stamp-c: var(--vt-lime);
   align-self: center;
   min-height: 64px;
   padding: 0 40px;
-  background: var(--vt-pink);
+  background: var(--vt-bg);
   color: var(--vt-ink);
   font-size: 17px;
 }
 .root .contactBtn:hover {
-  background: var(--vt-lime);
+  background: var(--vt-bg);
   color: var(--vt-ink);
 }
 
-/* Grain papier, en multiplication sur toute la page */
-/* Grain papier : sur le fond crème seulement, jamais sur le texte ni les captures */
+/* Tampon (bouton de contact, pastille de fin de page) : un aplat et son ombre dure ;
+   survolé, l'ombre s'allonge ; pressé, il s'enfonce exactement dans son ombre. */
+.stamp {
+  --o: max(5px, 0.6cqw);
+  box-shadow: var(--o) var(--o) 0 var(--stamp-c, var(--vt-ink));
+}
+.stamp:hover {
+  --o: calc(max(5px, 0.6cqw) + 0.3cqw);
+}
+.root .stamp:active {
+  transform: translate(var(--o), var(--o));
+  box-shadow: 0 0 0 var(--stamp-c, var(--vt-ink));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    transition: transform var(--ease-paper-dur) var(--ease-paper), box-shadow var(--ease-paper-dur) var(--ease-paper), background-color 0.15s ease-out;
+  }
+  .stamp:active {
+    transition-duration: 80ms;
+  }
+}
+
+/* Grain papier, en multiplication sur toute la page (bord à bord, au-delà de la colonne) :
+   sur le fond crème seulement, jamais sur le texte ni les captures */
 .grain {
   position: absolute;
   inset: 0;
@@ -786,6 +1131,10 @@
     scroll-behavior: smooth;
   }
 }
+/* Ancre ou focus clavier : la cible s'arrête au-dessus du sommaire, jamais dessous */
+:global(html):has(.page) {
+  scroll-padding-bottom: calc(76px + 2rem);
+}
 .root :is(header, section)[id] {
   scroll-margin-top: 24px;
 }
@@ -799,10 +1148,13 @@
   align-items: flex-end;
   gap: 12px;
   translate: 0 calc(100% + 40px);
-  transition: translate 0.5s cubic-bezier(0.22, 1.25, 0.36, 1);
+  transition: translate var(--ease-paper-dur) var(--ease-paper);
 }
 .dock[data-shown] {
   translate: 0 0;
+}
+.root:has([data-lifted]) {
+  user-select: none;
 }
 .dock a {
   text-decoration: none;
@@ -820,9 +1172,23 @@
   border-radius: var(--r-pill);
   background: var(--vt-ink);
   color: var(--vt-bg);
-  box-shadow: 4px 4px 0 var(--vt-lime);
 }
-/* Fil de progression dans la page, sous le chapitre courant */
+/* La barre monte d'un bloc, puis son ombre (calque citron en translate) s'imprime une fois
+   posée ; elle repart à plat */
+.dockBar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--vt-lime);
+}
+.dock[data-shown] .dockBar::before {
+  translate: 4px 4px;
+  transition: translate var(--ease-paper-dur) var(--ease-paper) calc(var(--ease-paper-dur) * 0.6);
+}
+/* Fil de progression : une règle graduée (un trait au début de chaque chapitre) où glisse
+   le repère carré de la frise. Lié au défilement (rAF du sommaire), sans transition. */
 .dockProgress {
   position: absolute;
   right: 112px;
@@ -830,12 +1196,59 @@
   left: 22px;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--vt-lime) calc(var(--progress, 0) * 100%), rgb(255 255 255 / 0.16) 0);
+  background: rgb(255 255 255 / 0.16);
   pointer-events: none;
+  container-type: inline-size;
+}
+.dockTick {
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 6px;
+  background: var(--vt-bg);
+  opacity: 0.5;
+}
+.dockMarker {
+  --m-size: 8px;
+  --m-shadow: 2px;
+  left: 0;
+  top: -3px;
+  translate: calc(var(--progress, 0) * (100cqw - var(--m-size))) 0;
+}
+/* Nouveau chapitre : sa graduation clignote en citron et s'allonge une fois */
+@keyframes vt-tick {
+  50% { scale: 1 2; opacity: 1; }
+}
+@keyframes vt-tick-flash {
+  50% { opacity: 1; }
+}
+.dockTick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--vt-lime);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dockTick[data-current] {
+    animation: vt-tick 220ms ease-out;
+  }
+  .dockTick[data-current]::after {
+    animation: vt-tick-flash 220ms ease-out;
+  }
+  /* Flèches : un coup de pouce dans leur sens */
+  .dockBar .dockArrow:active svg {
+    translate: 0 -6px;
+    transition-duration: 80ms;
+  }
+  .dockBar .dockNext:active svg {
+    translate: 0 6px;
+  }
 }
 .dockToggle {
   display: flex;
-  flex: 1 1 auto;
+  flex: none;
+  width: 22rem; /* largeur fixe : changer de chapitre ne fait pas sauter la barre */
   align-items: center;
   min-width: 0;
   min-height: 46px;
@@ -862,8 +1275,10 @@
   font-size: 10px;
 }
 .dockLabel {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  max-width: 24ch;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -892,7 +1307,7 @@
 .dockArrow svg {
   width: 20px;
   height: 20px;
-  transition: translate 0.25s var(--ease-out);
+  transition: translate 160ms var(--ease-out);
 }
 .dockNext {
   background: var(--vt-lime);
@@ -980,6 +1395,11 @@
     background: rgb(0 0 0 / 0.06);
   }
 }
+@media (max-width: 1023px) {
+  .dockToggle {
+    width: 18rem;
+  }
+}
 /* Téléphone : barre sur toute la largeur, à portée de pouce */
 @media (max-width: 639px) {
   .dock {
@@ -992,14 +1412,13 @@
     width: auto;
   }
   .dockToggle {
+    flex: 1;
+    width: auto;
     padding-left: 14px;
     letter-spacing: 0.04em;
   }
   .dockOf {
     margin-right: 8px;
-  }
-  .dockLabel {
-    max-width: none;
   }
   .dockArrow {
     width: 44px;
@@ -1053,21 +1472,24 @@
 }
 
 /* ── Apparitions ───────────────────────────────────────
- * Seuls les objets bougent, jamais le texte. Chacun arrive à chaque passage quand sa place
- * entre dans la fenêtre ; ceux qui arrivent ensemble se suivent (useShotReveal) :
- *  shot : mockup qui entre par le bord le plus proche en tournant, avec dépassement ;
- *  rise : carte (offre, contact, carrousel) qui monte et se redresse ;
- *  pop  : motif (vagues, damier, croix, points de la frise) qui jaillit ;
- *  grow : trait de la frise qui se déroule.
- * Les mockups de l'en-tête flottent ensuite doucement (data-settled).
+ * « Épinglé, imprimé » : seuls les objets bougent, jamais le texte. Chacun arrive à chaque
+ * passage quand sa place entre dans la fenêtre ; ceux qui arrivent ensemble se suivent
+ * (useShotReveal, rang exposé en --stagger) :
+ *  shot   : mockup épinglé. Il glisse depuis son côté sans dépasser sa place (translate),
+ *           pivote sur sa punaise un peu au-delà puis revient (rotate, ressort --ease-pin) ;
+ *           posé (data-settled), il est pressé une fois et son ombre citron s'imprime.
+ *  print  : carte (offres) qui ne bouge pas : seule son ombre s'imprime, sa punaise (pop) arrive ;
+ *  frame  : carrousel qui ne bouge pas : seules ses images se posent dans leurs cadres ;
+ *  rise   : objet qui monte et se redresse ;
+ *  pop    : motif (vagues, damier, croix, points de la frise) qui jaillit ;
+ *  grow   : trait de la frise qui se déroule ;
+ *  unroll : tapis (Pilates) déroulé pli par pli ;
+ *  stamp  : croix (Laeti) tamponnées colonne par colonne.
+ * Les vagues d'AuTour dérivent tant qu'elles sont à l'écran ; le fil d'inspection de Sismage
+ * se tire une fois le détail posé. Les mockups de l'en-tête flottent ensuite (vt-bob).
  * translate / rotate / scale s'ajoutent aux rotations inline (transform) ; --hero-shift
  * garde le décalage des visuels de l'en-tête en tablette et mobile.
  */
-@property --bob {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
 .root {
   --spring: cubic-bezier(0.22, 1.3, 0.36, 1);
 }
@@ -1081,12 +1503,123 @@
 .root[data-reveal] [data-anim]:not([data-shown]) {
   opacity: 0;
 }
+/* Mesure (useShotReveal) : les places d'attente se posent sans transition */
+.root[data-measuring] :is([data-anim], [data-anim] *) {
+  transition: none !important;
+}
+
+/* Mockups : épinglés puis imprimés */
+.root[data-reveal] [data-anim='shot'] {
+  --travel: 75cqw;
+  --spin: 32deg;
+  transition:
+    opacity 0.3s ease-out,
+    translate var(--ease-pin-dur) cubic-bezier(0.16, 1, 0.3, 1),
+    rotate var(--ease-pin-dur) var(--ease-pin),
+    scale 0.75s var(--spring);
+}
 .root[data-reveal] [data-anim='shot']:not([data-shown]) {
-  translate: calc(var(--side, 1) * 75cqw) var(--hero-shift, 0px);
-  rotate: calc(var(--side, 1) * 32deg);
+  opacity: 0.4; /* il arrive du hors-champ : pas de fondu depuis zéro */
+  translate: calc(var(--side, 1) * var(--travel)) var(--hero-shift, 0px);
+  rotate: calc(var(--side, 1) * var(--spin));
 }
 .root[data-reveal] [data-anim='shot'][data-shown] {
-  translate: 0 calc(var(--hero-shift, 0px) + var(--bob));
+  translate: 0 var(--hero-shift, 0px);
+}
+/* Ombre à plat tant que le tirage n'est pas posé, et remise à plat d'un coup à la sortie ;
+   la punaise (DraggableShot) attend de même */
+.root[data-reveal] [data-anim='shot']:not([data-settled]) .shotPrint {
+  translate: 0 0;
+}
+.root[data-reveal] [data-anim='shot']:not([data-settled]) > .pin {
+  scale: 0;
+}
+.root[data-reveal] [data-anim='shot'][data-settled] .shotPrint,
+.root[data-reveal] [data-anim='shot'][data-settled] > .pin {
+  transition: translate var(--ease-paper-dur) var(--ease-paper) 70ms, scale var(--ease-paper-dur) var(--ease-paper) 70ms;
+}
+/* Cartes imprimées (offres) : elles ne bougent pas et restent lisibles (focus, lecteur
+   d'écran) ; à l'arrivée, leur ombre s'imprime (70 ms après) et leur punaise jaillit. */
+.root[data-reveal] [data-anim='print'] {
+  transition: transform 200ms var(--ease-paper);
+}
+.root[data-reveal] [data-anim='print']:not([data-shown]) {
+  opacity: 1;
+}
+.root[data-reveal] [data-anim='print']:not([data-settled]) {
+  --print: 0;
+}
+.root[data-reveal] [data-anim='print'][data-settled] {
+  transition: --print var(--ease-paper-dur) var(--ease-paper) 70ms, transform 200ms var(--ease-paper);
+}
+@media (hover: hover) and (pointer: fine) {
+  .root[data-reveal] .card[data-settled]:is(:hover, :active) {
+    transition: --print 200ms var(--ease-paper), transform 200ms var(--ease-paper);
+  }
+}
+
+/* Pastille de fin : elle jaillit (pop), son ombre s'imprime une fois posée, puis elle se tamponne */
+.root[data-reveal] .sticker[data-anim] {
+  transition:
+    opacity 0.3s ease-out,
+    rotate 0.9s var(--spring),
+    scale 0.75s var(--spring),
+    transform var(--ease-paper-dur) var(--ease-paper),
+    box-shadow var(--ease-paper-dur) var(--ease-paper);
+}
+.root[data-reveal] .sticker[data-anim]:active {
+  transition-duration: 0.3s, 0.9s, 0.75s, 80ms, 80ms;
+}
+.root[data-reveal] .sticker:not([data-settled]) {
+  --o: 0px;
+}
+
+/* Posé : pression de la punaise, puis l'ombre claque 70 ms après (sérigraphie décalée) */
+@keyframes vt-press {
+  50% { scale: 0.985; }
+}
+.root[data-reveal] [data-anim='shot'][data-settled] {
+  transition: scale 0.3s var(--ease-out);
+  animation: vt-press 140ms ease-out;
+}
+@container (min-width: 640px) and (max-width: 1023px) {
+  .root[data-reveal] [data-anim='shot'] {
+    --travel: 55cqw;
+    --spin: 24deg;
+  }
+}
+@container (max-width: 639px) {
+  .root[data-reveal] [data-anim='shot'] {
+    --travel: 40cqw;
+    --spin: 18deg;
+  }
+}
+
+/* Carrousels : le cadre et les légendes ne bougent pas ; les images se posent dans leurs
+   cadres, de la carte ouverte vers les tranches (--k), et repartent d'un coup hors champ. */
+.root[data-reveal] [data-anim='frame'] {
+  transition: none;
+}
+.root[data-reveal] [data-anim='frame']:not([data-shown]) {
+  opacity: 1;
+}
+.root[data-reveal] .cascade[data-anim] {
+  transition: transform var(--ease-paper-dur) var(--ease-paper);
+}
+.root[data-reveal] .cascade[data-dragging] {
+  transition: none;
+}
+.root[data-reveal] [data-anim='frame'] :is(.slideImage, .snapImage) > * {
+  transition:
+    opacity 0.25s ease-out calc(var(--k, 0) * 90ms),
+    scale 0.75s var(--spring) calc(var(--k, 0) * 90ms),
+    rotate 0.9s var(--spring) calc(var(--k, 0) * 90ms);
+}
+.root[data-reveal] [data-anim='frame']:not([data-shown]) :is(.slideImage, .snapImage) > * {
+  opacity: 0;
+  scale: 0.84;
+  rotate: calc(var(--side, 1) * -5deg);
+  transition: none;
 }
 .root[data-reveal] [data-anim='rise']:not([data-shown]) {
   translate: 0 80px;
@@ -1104,32 +1637,111 @@
   opacity: 1;
   scale: 0 1;
 }
-/* Une fois posés, les mockups de l'en-tête flottent, chacun à son rythme */
+
+/* Tapis : sept plis réguliers, le dernier amorti (700 ms, 500 ms en mobile) */
+@keyframes vt-unroll {
+  from { --roll: 0%; --edge: 1; animation-timing-function: steps(7, start); }
+  83% { --roll: 87.5%; --edge: 1; animation-timing-function: ease-out; }
+  to { --roll: 100%; --edge: 0; }
+}
+.root[data-reveal] [data-anim='unroll'] {
+  --unroll-dur: 700ms;
+  transition: none;
+}
+.root[data-reveal] [data-anim='unroll']:not([data-shown]) {
+  --roll: 0%;
+  opacity: 1;
+}
+.root[data-reveal] [data-anim='unroll'][data-shown] {
+  animation: vt-unroll var(--unroll-dur) linear calc(var(--stagger, 0ms) + 250ms) backwards;
+}
+@container (max-width: 639px) {
+  .root[data-reveal] [data-anim='unroll'] {
+    --unroll-dur: 500ms;
+  }
+}
+
+/* Croix : chaque colonne frappe (0 → 1,12 → 1), de gauche à droite, à 40 ms d'écart */
+@keyframes vt-stamp {
+  from { scale: 0; }
+  60% { scale: 1.12; }
+}
+.root[data-reveal] [data-anim='stamp'] {
+  transition: none;
+}
+.root[data-reveal] [data-anim='stamp']:not([data-shown]) {
+  opacity: 1;
+}
+.root[data-reveal] [data-anim='stamp']:not([data-shown]) .stampCol {
+  scale: 0;
+}
+.root[data-reveal] [data-anim='stamp'][data-shown] .stampCol {
+  animation: vt-stamp 160ms var(--ease-paper) calc(var(--stagger, 0ms) + 250ms + var(--i) * 40ms) backwards;
+}
+
+/* Vagues d'AuTour : une période (tracé + miroir) en 48 s, à l'arrêt hors champ */
+@keyframes vt-drift {
+  to { translate: var(--drift) 0; }
+}
+.root[data-reveal] .drift {
+  animation: vt-drift 48s linear infinite;
+}
+.root[data-reveal] [data-anim]:not([data-shown]) .drift {
+  animation-play-state: paused;
+}
+
+/* Fil d'inspection : tiré en 450 ms une fois le détail posé, puis la loupe s'imprime */
+.root[data-reveal] .leader path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.root[data-reveal] .leader rect {
+  scale: 0;
+}
+.root[data-reveal] [data-settled] + .leader path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 450ms ease-out;
+}
+.root[data-reveal] [data-settled] + .leader rect {
+  scale: 1;
+  transition: scale var(--ease-paper-dur) var(--ease-paper) 450ms;
+}
+
+/* Une fois posés, les mockups de l'en-tête flottent, chacun à son rythme (après la pression) */
+/* translate et rotate animés directement (composités), à partir du décalage de l'en-tête */
 @keyframes vt-bob {
-  0%, 100% { --bob: 0px; rotate: 0deg; }
-  30% { --bob: -0.9cqw; rotate: 0.8deg; }
-  70% { --bob: 0.7cqw; rotate: -0.6deg; }
+  0%, 100% { translate: 0 var(--hero-shift, 0px); rotate: 0deg; }
+  30% { translate: 0 calc(var(--hero-shift, 0px) - 0.9cqw); rotate: 0.8deg; }
+  70% { translate: 0 calc(var(--hero-shift, 0px) + 0.7cqw); rotate: -0.6deg; }
 }
 .root[data-reveal] .heroArt [data-anim='shot'][data-settled] {
-  transition: none;
-  animation: vt-bob 6s ease-in-out infinite;
+  animation: vt-press 140ms ease-out, vt-bob 6s ease-in-out 140ms infinite;
 }
 .root[data-reveal] .heroArt [data-anim='shot']:nth-of-type(2)[data-settled] {
-  animation-duration: 5.2s;
-  animation-delay: -1.7s;
+  animation-duration: 140ms, 5.2s;
+  animation-delay: 0s, -1.7s;
 }
 .root[data-reveal] .heroArt [data-anim='shot']:nth-of-type(3)[data-settled] {
-  animation-duration: 6.8s;
-  animation-delay: -3.4s;
+  animation-duration: 140ms, 6.8s;
+  animation-delay: 0s, -3.4s;
 }
-/* Survol : le mockup se soulève (pointeur fin uniquement) */
+/* Survol : le mockup se soulève, son ombre s'allonge (pointeur fin uniquement).
+   Décroché (DraggableShot) : il passe devant, l'ombre s'allonge encore. */
 @media (hover: hover) and (pointer: fine) {
-  .root[data-reveal] .project [data-anim='shot'][data-settled] {
-    transition: scale 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
-  }
   .root[data-reveal] .project [data-anim='shot'][data-settled]:hover {
+    --shadow: 1.8cqw;
     scale: 1.03;
-    box-shadow: 1.8cqw 1.8cqw 0 var(--vt-lime);
+  }
+  .root[data-reveal] .project [data-anim='shot'][data-settled][data-lifted] {
+    --shadow: 2.16cqw;
+    z-index: 20 !important; /* au-dessus de la profondeur inline de la composition */
+  }
+  .root[data-reveal] [data-anim='shot'][data-settled] > .shotLift {
+    cursor: grab;
+  }
+  .root[data-reveal] [data-anim='shot'][data-lifted] > .shotLift {
+    cursor: grabbing;
+    will-change: transform;
   }
 }
 
@@ -1281,6 +1893,14 @@
   .step::before {
     display: none;
   }
+  /* Sur le rail vertical, le repère le recouvre et dépasse d'un pixel de chaque côté */
+  .friezeMarker {
+    --m-size: 14px;
+    --m-shadow: 3px;
+    left: -1px;
+    top: 0;
+    translate: 0 var(--frieze-m, 0px);
+  }
   .root[data-reveal] .friezeBar[data-anim='grow'] {
     transform-origin: center top;
   }
@@ -1348,6 +1968,21 @@
   }
   .bandService.chip {
     width: 64cqw !important;
+  }
+  /* Laeti : le titre et ce qui le suit descendent sous les écrans (LAETI lisible),
+     le téléphone se décale pour laisser la place à l'onglet */
+  .laetiDrop {
+    translate: 0 9cqw;
+  }
+  .laetiArt {
+    height: 83cqw !important;
+  }
+  .laetiPhone {
+    left: 64cqw !important;
+  }
+  /* Captures empilées : le fil d'inspection n'a plus de sens */
+  .leader {
+    display: none;
   }
   .quoteRight {
     align-items: flex-start;

@@ -199,3 +199,15 @@ export const vitrineContact = {
   phoneHref: 'tel:',
   cta: 'Écrivez-moi',
 };
+
+/**
+ * Pied de page : la signature de l'affiche (reprise du bandeau HERAULT), une pastille
+ * « haut de page » et une ligne d'atelier. Le sommaire s'efface quand il est à moitié visible.
+ */
+export const vitrineFoot = {
+  /** Ancre du pied de page (le sommaire la surveille). */
+  id: 'fin',
+  signoff: 'Pensé, dessiné, développé par Justine Herault',
+  place: 'France',
+  year: 2026,
+};

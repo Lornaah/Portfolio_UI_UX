@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { ImageSlot } from '../../components/ImageSlot';
 import { otherProjects, otherProjectsCopy as copy } from '../../data/vitrine';
 import { FitText } from './FitText';
+import { useVitrineMotion } from './useVitrineMotion';
 import styles from './Vitrine.module.css';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -13,6 +14,10 @@ const REACH = 4;
 const OFFSETS = Array.from({ length: REACH * 2 + 1 }, (_, i) => i - REACH);
 const SIZE_CLASS = [styles.slideOn, styles.slide1, styles.slide2, styles.slide3, styles.slide4];
 const SWIPE_PX = 40;
+/** Résistance du glisser : la cascade suit le pointeur au quart (plafonnée à 3cqw par le CSS). */
+const DRAG_RESIST = 0.25;
+/** Au-delà de ce déplacement, c'est un glisser : le pointeur est capturé, le clic sur une tranche n'a pas lieu. */
+const DRAG_SLOP = 4;
 
 function Chevron() {
   return (
@@ -26,26 +31,61 @@ function Chevron() {
  * « Autres projets » : carrousel en cascade, en boucle.
  * Chaque tranche est un vrai projet voisin. Au changement, la carte ouverte se replie
  * en tranche pendant que sa voisine s'élargit (transitions CSS sur la largeur),
- * puis la légende apparaît en fondu. Les éléments sont indexés par leur position
- * absolue (`pos`) pour que React conserve le même nœud d'une place à l'autre.
+ * puis sa plaque de légende se dévoile (volet) et le texte s'affiche d'un coup, sans
+ * jamais bouger. Les éléments sont indexés par leur position absolue (`pos`) pour que
+ * React conserve le même nœud d'une place à l'autre.
+ * Glisser : la cascade suit le pointeur avec résistance (--drag-x), puis revient en place.
  */
 export function OtherProjects() {
+  const { motionOk } = useVitrineMotion();
   const [pos, setPos] = useState(0);
+  const cascade = useRef<HTMLDivElement>(null);
   const swipeX = useRef<number | null>(null);
+  const frame = useRef(0);
   const count = otherProjects.length;
   const index = mod(pos, count);
   const project = otherProjects[index];
   const number = pad(copy.firstNumber + index);
   const go = (delta: number) => setPos((p) => p + delta);
 
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  /** Décalage suivi par la cascade (rAF) ; `null` : elle revient en place. */
+  const follow = (dx: number | null) => {
+    const el = cascade.current;
+    if (!el) return;
+    cancelAnimationFrame(frame.current);
+    if (dx === null) {
+      el.removeAttribute('data-dragging');
+      el.style.removeProperty('--drag-x');
+      return;
+    }
+    frame.current = requestAnimationFrame(() => {
+      el.setAttribute('data-dragging', '');
+      el.style.setProperty('--drag-x', `${dx * DRAG_RESIST}px`);
+    });
+  };
+
   const onPointerDown = (e: PointerEvent) => {
     swipeX.current = e.clientX;
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (swipeX.current === null || !motionOk) return;
+    const dx = e.clientX - swipeX.current;
+    if (Math.abs(dx) < DRAG_SLOP) return;
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId);
+    follow(dx);
   };
   const onPointerUp = (e: PointerEvent) => {
     if (swipeX.current === null) return;
     const dx = e.clientX - swipeX.current;
     swipeX.current = null;
+    follow(null);
     if (Math.abs(dx) > SWIPE_PX) go(dx < 0 ? 1 : -1);
+  };
+  const onPointerCancel = () => {
+    swipeX.current = null;
+    follow(null);
   };
 
   return (
@@ -56,14 +96,16 @@ export function OtherProjects() {
       <p className={`${styles.body} ${styles.othersIntro}`}>{copy.intro}</p>
 
       <div
+        ref={cascade}
         className={styles.cascade}
-        data-anim="rise"
+        data-anim="frame"
         role="group"
         aria-roledescription="carrousel"
         aria-label={copy.carouselLabel}
         onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => (swipeX.current = null)}
+        onPointerCancel={onPointerCancel}
       >
         {OFFSETS.map((offset) => {
           const p = pos + offset;
@@ -73,6 +115,7 @@ export function OtherProjects() {
             <figure
               key={p}
               className={`${styles.slide} ${SIZE_CLASS[Math.abs(offset)]}`}
+              style={{ '--k': Math.abs(offset) } as CSSProperties}
               aria-hidden={!active}
               aria-label={active ? item.title : undefined}
               onClick={active || Math.abs(offset) === REACH ? undefined : () => go(offset)}
@@ -117,11 +160,22 @@ export function OtherProjects() {
 /**
  * Version téléphone (sous 820 px) : liste à faire défiler au doigt, une carte à la fois.
  * La suivante dépasse au bord pour inviter au geste ; légende sous l'image, toujours lisible.
+ * La carte du cran courant imprime son ombre citron, les autres l'ont à plat.
  */
 function SnapCarousel() {
+  const { motionOk } = useVitrineMotion();
   const list = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
   const count = otherProjects.length;
+
+  // Une seule carte imprimée : celle du cran courant (même quand la voisine dépasse largement)
+  useEffect(() => {
+    const el = list.current;
+    if (!el || !motionOk) return;
+    const cards = [...el.children] as HTMLElement[];
+    cards.forEach((c, i) => c.toggleAttribute('data-printed', i === index));
+    return () => cards.forEach((c) => c.removeAttribute('data-printed'));
+  }, [motionOk, index]);
 
   const onScroll = () => {
     const el = list.current;
@@ -138,10 +192,10 @@ function SnapCarousel() {
   };
 
   return (
-    <div className={styles.snapWrap} data-anim="rise">
+    <div className={styles.snapWrap} data-anim="frame">
       <ul ref={list} className={styles.snap} aria-label={copy.carouselLabel} onScroll={onScroll}>
         {otherProjects.map((item, i) => (
-          <li key={item.id} className={styles.snapCard} aria-label={`${pad(copy.firstNumber + i)} · ${item.title}`}>
+          <li key={item.id} className={styles.snapCard} style={{ '--k': i } as CSSProperties} aria-label={`${pad(copy.firstNumber + i)} · ${item.title}`}>
             <ImageSlot
               id={`vitrine.other.${item.id}`}
               className={styles.snapImage}
