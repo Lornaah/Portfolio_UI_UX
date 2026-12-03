@@ -336,23 +336,39 @@
   margin-top: 2cqw;
 }
 .cascade {
+  --slide-dur: 0.6s;
   display: flex;
   justify-content: center;
-  gap: 1.4cqw;
   height: 32cqw;
   margin-top: 3cqw;
+  touch-action: pan-y;
+  user-select: none;
 }
 .slide {
   position: relative;
   flex: none;
-  margin: 0;
+  margin: 0 0.7cqw;
   overflow: hidden;
   background: var(--vt-shot);
   border: 0.3cqw solid var(--vt-ink);
   border-radius: 2cqw;
+  cursor: pointer;
+  transition:
+    width var(--slide-dur) var(--ease-out),
+    margin var(--slide-dur) var(--ease-out),
+    border-width var(--slide-dur) var(--ease-out),
+    border-radius var(--slide-dur) var(--ease-out),
+    box-shadow var(--slide-dur) var(--ease-out);
 }
 .root .slide {
   box-sizing: border-box;
+}
+/* 4e tranche : invisible, sert d'entrée et de sortie à la cascade */
+.slide4 {
+  width: 0;
+  margin: 0;
+  border-width: 0;
+  border-radius: 1cqw;
 }
 .slide3 {
   width: 2.4cqw;
@@ -369,12 +385,29 @@
   width: 49cqw;
   overflow: visible;
   box-shadow: 1cqw 1cqw 0 var(--vt-lime);
+  cursor: default;
 }
 .slide .slideImage {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 2cqw;
+  border-radius: inherit;
+}
+.slideOn .slideImage {
+  border-radius: 1.7cqw;
+}
+/* Légende et libellé provisoire : seulement sur la carte ouverte, en fondu une fois dépliée */
+.slide .caption,
+.slide .shotLabel {
+  opacity: 0;
+  transform: translateY(0.8cqw);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.slideOn .caption,
+.slideOn .shotLabel {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s ease 0.35s, transform 0.35s var(--ease-out) 0.35s;
 }
 .caption {
   position: absolute;
@@ -384,6 +417,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.7cqw;
+  width: max-content;
+  max-width: 42cqw;
   padding: 1.3cqw 1.8cqw 1.4cqw;
   border-radius: 1.6cqw;
   background: var(--vt-ink);
@@ -649,13 +684,20 @@
     text-align: left;
   }
   .cascade {
-    gap: 6px;
     height: auto;
     aspect-ratio: 1 / 1;
     margin-top: 20px;
   }
-  .slide3 {
-    display: none;
+  .slide {
+    margin: 0 3px;
+    border-width: 2px;
+    border-radius: 14px;
+  }
+  .slide3,
+  .slide4 {
+    width: 0;
+    margin: 0;
+    border-width: 0;
   }
   .slide2 {
     width: 12px;
@@ -665,19 +707,20 @@
     width: 28px;
     border-radius: 10px;
   }
-  .slide {
-    border-width: 2px;
-    border-radius: 14px;
-  }
+  /* 4 tranches (80 px) + 5 marges (30 px) : la carte prend le reste */
   .slideOn {
-    flex: 1;
-    width: auto;
+    width: calc(100% - 110px);
     box-shadow: 6px 6px 0 var(--vt-lime);
+  }
+  .slideOn .slideImage {
+    border-radius: 12px;
   }
   .caption {
     left: 10px;
     right: 10px;
     bottom: 10px;
+    width: auto;
+    max-width: none;
     gap: 6px;
     padding: 10px 12px;
     border-radius: 12px;
