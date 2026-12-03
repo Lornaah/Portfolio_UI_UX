@@ -217,28 +217,28 @@ export function VitrineScreen() {
           {/* ── 03 · Laeti ── */}
           <section className={styles.block} aria-label={laeti.name}>
             {/* Navigateur et téléphone côte à côte (bandeau de prestation posé sur le navigateur),
-                le titre glissé sous les écrans (seul son haut est masqué), texte et témoignage en deux colonnes. */}
-            <div className={cx(styles.art, styles.laetiArt)} style={{ height: '98cqw' }}>
+                le titre glissé sous les écrans (en partie masqué), texte et témoignage en deux colonnes. */}
+            <div className={cx(styles.art, styles.laetiArt)} style={{ height: '91cqw' }}>
               <Tab label={laeti.tab} side="right" top={18} />
-              <h2 className={styles.abs} aria-label={laeti.name} style={at(4, 47, 92)}>
+              <h2 className={styles.abs} aria-label={laeti.name} style={at(4, 39, 92)}>
                 <FitText height={261} y={261} size={348}>LAETI</FitText>
               </h2>
               <Shot asset="vitrine.laeti.desktop" browser style={at(4, 4, 60, 40, rot(-3, 2))} />
               <Shot asset="vitrine.laeti.mobile" style={at(68, 0, 22.5, 47.4, rot(6, 3))} />
               <ServiceBand p={laeti} style={at(8, 36.5, 40)} height={79} y={77} size={101} accent="M434 -5L455 -21L470 -21L453 -5Z" />
-              <div className={styles.abs} aria-hidden="true" style={at(4, 74.5, 46)}>
+              <div className={styles.abs} aria-hidden="true" style={at(4, 66.5, 46)}>
                 <FitText height={76} y={75} size={97} extra={<path d="M350 -5L369 -20L384 -20L368 -5Z" />}>
                   BEAUTE DES MAINS
                 </FitText>
               </div>
-              <div className={styles.motif} aria-hidden="true" style={at(66, 74, 30, 6)}>
+              <div className={styles.motif} aria-hidden="true" style={at(66, 66, 30, 6)}>
                 <svg viewBox="0 0 120 24" preserveAspectRatio="xMinYMin slice">
                   <rect width="120" height="24" fill="url(#vt-crosses)" />
                 </svg>
               </div>
             </div>
-            <ProjectText p={laeti} style={at(4, 84, 44)} />
-            <Quote p={laeti} right style={at(56, 84.5, 40)} />
+            <ProjectText p={laeti} style={at(4, 76, 44)} />
+            <Quote p={laeti} right style={at(56, 76.5, 40)} />
           </section>
 
           {/* ── 04 · Sismage ── */}
