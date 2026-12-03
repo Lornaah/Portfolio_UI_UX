@@ -6,6 +6,8 @@
 
 export const vitrineNav = {
   kicker: 'Portfolio · Designer UI/UX & développeuse',
+  /** Version courte, sur une ligne même sur petit téléphone. */
+  kickerShort: 'Designer UI/UX & développeuse',
   links: [
     { href: '#realisations', label: 'Réalisations' },
     { href: '#methode', label: 'Méthode' },

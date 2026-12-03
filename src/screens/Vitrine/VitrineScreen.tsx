@@ -130,7 +130,8 @@ export function VitrineScreen() {
         <header className={styles.block}>
           <div className={cx(styles.art, styles.heroArt)} style={{ height: '141.5cqw' }}>
             <nav className={cx(styles.abs, styles.kicker, styles.row)} style={{ left: '4cqw', right: '4cqw', top: '2.2cqw' }}>
-              <span>{nav.kicker}</span>
+              <span className={styles.desktopOnly}>{nav.kicker}</span>
+              <span className={styles.mobileOnly}>{nav.kickerShort}</span>
               <span className={styles.desktopOnly} style={{ display: 'flex', gap: '2.4cqw' }}>
                 {nav.links.map((l) => (
                   <a key={l.href} className={styles.navLink} href={l.href}>{l.label}</a>

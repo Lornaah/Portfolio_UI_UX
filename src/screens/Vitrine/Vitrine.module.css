@@ -64,6 +64,9 @@
 .block h2 {
   color: var(--vt-title-soft);
 }
+.mobileOnly {
+  display: none;
+}
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -697,11 +700,16 @@
   .desktopOnly {
     display: none !important;
   }
-  .heroDeco {
-    translate: 0 32cqw;
-  }
+  /* Sous ~390 px, l'accroche passe sur 3 lignes : les captures descendent d'autant. */
   .heroArt {
-    height: 173.5cqw !important;
+    --hero-extra: max(0px, 180px - 45cqw);
+    height: calc(173.5cqw + var(--hero-extra)) !important;
+  }
+  .heroDeco {
+    translate: 0 calc(32cqw + var(--hero-extra));
+  }
+  .mobileOnly {
+    display: inline;
   }
   .heroName {
     top: 9cqw !important;
