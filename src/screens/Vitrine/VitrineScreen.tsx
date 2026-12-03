@@ -244,9 +244,9 @@ export function VitrineScreen() {
 
           {/* ── 04 · Sismage ── */}
           <section className={cx(styles.block, styles.project)} aria-label={sismage.name}>
-            <div className={cx(styles.art, styles.projectArt)} style={{ height: '97cqw', '--art-m': '72cqw' } as CSSProperties}>
+            <div className={cx(styles.art, styles.projectArt)} style={{ height: '97cqw', '--art-m': '79.5cqw' } as CSSProperties}>
               <Tab label={sismage.tab} side="left" top={24} />
-              <h2 className={styles.abs} aria-label={sismage.name} style={at(4, 54, 92)}>
+              <h2 className={styles.abs} aria-label={sismage.name} style={at(4, 61.5, 92)}>
                 <FitText height={164} y={160} size={208}>SISMAGE</FitText>
               </h2>
               <WaveMotif wave={sismageWave} fill="lime" style={at(56, 47, 40, 15, { borderRadius: '3.5cqw' })} />
