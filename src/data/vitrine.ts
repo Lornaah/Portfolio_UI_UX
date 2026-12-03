@@ -15,26 +15,34 @@ export const vitrineNav = {
   ],
 };
 
-export interface VitrineDockLink {
+export interface VitrineChapter {
+  /** Ancre de la section. */
   id: string;
   label: string;
-  /** Libellé court (téléphone). */
-  short: string;
-  /** Section parente : sur téléphone, le lien est masqué et la parente s'allume à sa place. */
-  parent?: string;
 }
 
-/** Barre de navigation flottante (apparaît une fois l'en-tête passé). */
+/**
+ * Sommaire flottant : repère « où j'en suis », passage au chapitre suivant ou précédent,
+ * et accès direct à chaque projet. Apparaît une fois l'en-tête passé.
+ */
 export const vitrineDock = {
-  label: 'Sections du portfolio',
-  topLabel: 'Revenir en haut',
-  links: [
-    { id: 'realisations', label: 'Réalisations', short: 'Projets' },
-    { id: 'autres', label: 'Autres projets', short: 'Autres', parent: 'realisations' },
-    { id: 'offres', label: 'Offres', short: 'Offres' },
-    { id: 'methode', label: 'Méthode', short: 'Méthode' },
-    { id: 'contact', label: 'Contact', short: 'Contact' },
-  ] satisfies VitrineDockLink[] as VitrineDockLink[],
+  label: 'Sommaire du portfolio',
+  openLabel: 'Ouvrir le sommaire',
+  closeLabel: 'Fermer le sommaire',
+  title: 'Sommaire',
+  prevLabel: 'Chapitre précédent',
+  nextLabel: 'Chapitre suivant',
+  topLabel: 'Haut de page',
+  chapters: [
+    { id: 'realisations', label: 'MT Pilates' },
+    { id: 'autour', label: 'AuTour de mon chien' },
+    { id: 'laeti', label: 'Laeti, beauté des mains' },
+    { id: 'sismage', label: 'Sismage' },
+    { id: 'autres', label: 'Autres projets' },
+    { id: 'offres', label: 'Offres' },
+    { id: 'methode', label: 'Méthode' },
+    { id: 'contact', label: 'Contact' },
+  ] satisfies VitrineChapter[] as VitrineChapter[],
 };
 
 export const vitrineHero = {

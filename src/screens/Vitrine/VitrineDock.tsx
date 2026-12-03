@@ -1,35 +1,48 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { vitrineDock as dock } from '../../data/vitrine';
 import styles from './Vitrine.module.css';
 
-/** Repère d'activation : une section devient active quand son haut passe sous ce point de la fenêtre. */
+/** Repère d'activation : un chapitre devient courant quand son haut passe sous ce point de la fenêtre. */
 const SPY_LINE = 0.4;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+function Arrow({ up }: { up?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" style={up ? { rotate: '180deg' } : undefined}>
+      <path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 /**
- * Barre de navigation flottante : elle descend quand l'en-tête sort de l'écran, suit la
- * section lue (pastille citron qui glisse d'un lien à l'autre) et ramène en haut par « JH ».
- * Les liens pointent sur les ancres des sections ; le défilement doux est porté par le CSS.
+ * Sommaire flottant, en bas de l'écran (à portée de pouce) : il dit où l'on en est
+ * (« 02 / 08 · AuTour de mon chien » et un fil de progression), passe au chapitre suivant
+ * ou précédent, et ouvre la liste des chapitres pour sauter directement à un projet.
+ * Il apparaît une fois l'en-tête passé. Le défilement doux est porté par le CSS.
  */
 export function VitrineDock() {
   const [shown, setShown] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
-  const [pill, setPill] = useState<CSSProperties>({ opacity: 0 });
-  const links = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(-1);
+  const [open, setOpen] = useState(false);
+  const nav = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       const header = document.getElementById('top');
-      setShown(header ? header.getBoundingClientRect().bottom < 0 : false);
+      const past = header ? header.getBoundingClientRect().bottom < 0 : false;
+      setShown(past);
+      if (!past) setOpen(false);
       const line = window.innerHeight * SPY_LINE;
-      let current: string | null = null;
-      for (const l of dock.links) {
-        const el = document.getElementById(l.id);
-        if (el && el.getBoundingClientRect().top <= line) current = l.id;
-      }
-      setActive(current);
+      let current = -1;
+      dock.chapters.forEach((c, i) => {
+        const el = document.getElementById(c.id);
+        if (el && el.getBoundingClientRect().top <= line) current = i;
+      });
+      setIndex(current);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      nav.current?.style.setProperty('--progress', String(max > 0 ? Math.min(1, window.scrollY / max) : 0));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -44,45 +57,71 @@ export function VitrineDock() {
     };
   }, []);
 
-  // Pastille : se cale sur le lien actif ; si celui-ci est masqué (mobile), sur son parent.
-  useLayoutEffect(() => {
-    const box = links.current;
-    if (!box) return;
-    const place = () => {
-      const pick = (id: string | null | undefined) =>
-        id ? box.querySelector<HTMLElement>(`[data-id="${id}"]`) : null;
-      let el = pick(active);
-      if (el && el.offsetWidth === 0) el = pick(dock.links.find((l) => l.id === active)?.parent);
-      setPill(el ? { left: el.offsetLeft, width: el.offsetWidth, opacity: 1 } : { opacity: 0 });
+  // Sommaire ouvert : Échap ou un clic ailleurs le referment
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      if (!nav.current?.contains(e.target as Node)) setOpen(false);
     };
-    place();
-    window.addEventListener('resize', place);
-    document.fonts?.ready.then(place);
-    return () => window.removeEventListener('resize', place);
-  }, [active]);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [open]);
+
+  const shownIndex = Math.max(index, 0);
+  const current = dock.chapters[shownIndex];
+  const prev = index > 0 ? dock.chapters[index - 1] : null;
+  const next = dock.chapters[index + 1] ?? null;
 
   return (
-    <nav className={styles.dock} data-shown={shown || undefined} aria-label={dock.label} inert={!shown}>
-      <a className={styles.dockMark} href="#top" aria-label={dock.topLabel}>
-        JH
-      </a>
-      <div className={styles.dockLinks} ref={links}>
-        <span className={styles.dockPill} style={pill} aria-hidden="true" />
-        {dock.links.map((l) => {
-          const current = active === l.id || dock.links.find((x) => x.id === active)?.parent === l.id;
-          return (
-            <a
-              key={l.id}
-              data-id={l.id}
-              className={l.parent ? `${styles.dockLink} ${styles.dockWide}` : styles.dockLink}
-              href={`#${l.id}`}
-              aria-current={current ? 'location' : undefined}
-            >
-              <span className={styles.dockLong}>{l.label}</span>
-              <span className={styles.dockShort}>{l.short}</span>
-            </a>
-          );
-        })}
+    <nav ref={nav} className={styles.dock} data-shown={shown || undefined} data-open={open || undefined} aria-label={dock.label} inert={!shown}>
+      <div className={styles.dockPanel} id="vt-sommaire" hidden={!open}>
+        <p className={styles.dockTitle}>{dock.title}</p>
+        <ol className={styles.dockList}>
+          {dock.chapters.map((c, i) => (
+            <li key={c.id}>
+              <a href={`#${c.id}`} aria-current={i === index ? 'location' : undefined} onClick={() => setOpen(false)}>
+                <span className={styles.dockListNum}>{pad(i + 1)}</span>
+                {c.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className={styles.dockBar}>
+        <button
+          type="button"
+          className={styles.dockToggle}
+          aria-expanded={open}
+          aria-controls="vt-sommaire"
+          aria-label={`${open ? dock.closeLabel : dock.openLabel} · ${pad(shownIndex + 1)} ${current.label}`}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span className={styles.dockNum}>{pad(shownIndex + 1)}</span>
+          <span className={styles.dockOf}>/{pad(dock.chapters.length)}</span>
+          <span className={styles.dockLabel}>{current.label}</span>
+          <svg className={styles.dockChevron} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <a className={styles.dockArrow} href={prev ? `#${prev.id}` : '#top'} aria-label={prev ? `${dock.prevLabel} : ${prev.label}` : dock.topLabel}>
+          <Arrow up />
+        </a>
+        {next ? (
+          <a className={`${styles.dockArrow} ${styles.dockNext}`} href={`#${next.id}`} aria-label={`${dock.nextLabel} : ${next.label}`}>
+            <Arrow />
+          </a>
+        ) : (
+          <a className={`${styles.dockArrow} ${styles.dockNext}`} href="#top" aria-label={dock.topLabel}>
+            <Arrow up />
+          </a>
+        )}
+        <span className={styles.dockProgress} aria-hidden="true" />
       </div>
     </nav>
   );
