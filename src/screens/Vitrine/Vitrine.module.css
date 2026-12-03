@@ -904,12 +904,12 @@
   }
   .frieze {
     margin-top: 28px;
-    padding-left: 44px;
+    padding-left: 34px;
   }
   .friezeBar {
     right: auto;
     bottom: 0;
-    width: 22px;
+    width: 12px;
     height: auto;
   }
   .friezeGrid {
@@ -923,11 +923,12 @@
   .step::before {
     display: none;
   }
+  /* Point de 8 px centré sur la barre de 12 px */
   .stepDot {
-    left: -39px;
+    left: -32px;
     top: 2px;
-    width: 12px;
-    height: 12px;
+    width: 8px;
+    height: 8px;
   }
   .stepTitle {
     font-size: clamp(30px, 6cqw, 40px);
