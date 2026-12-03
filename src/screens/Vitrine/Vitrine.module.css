@@ -717,8 +717,22 @@
   .heroPill {
     top: 29.5cqw !important;
   }
-  .laetiArt {
-    height: 74cqw !important;
+  .projectArt {
+    height: var(--art-m) !important;
+  }
+  /* Pastilles de tags et bandeaux de prestation : dans le flux, sous les captures */
+  .chip {
+    position: static !important;
+    margin: 18px 4cqw 0;
+  }
+  .pill.chip {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+    border-radius: 24px;
+  }
+  .bandService.chip {
+    width: 64cqw !important;
   }
   .text.heroText {
     position: absolute !important;

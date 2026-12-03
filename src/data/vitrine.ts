@@ -54,7 +54,7 @@ export const vitrineProjects = {
     service: 'Appli sur mesure',
     tags: ['Coaching', 'Pilates', 'Appli web'],
     quote: {
-      text: 'Je suis trop contente, l’appli me ressemble tellement ! Mes élèves l’ont adoptée dès la première semaine.',
+      text: 'Je suis trop contente, l’appli me ressemble tellement ! Mes élèves l’ont adoptée dès la première semaine.',
       author: 'Marion, coach Pilates',
     },
   },
@@ -62,7 +62,7 @@ export const vitrineProjects = {
     id: 'autour',
     tab: '02 · AuTour de mon chien',
     name: 'AuTour de mon chien',
-    lead: 'Un site qui parle comme elle : avec douceur et clarté.',
+    lead: 'Un site qui parle comme elle : avec douceur et clarté.',
     body: 'Un site et un logo qui rassurent les propriétaires dès la première visite. Elle publie ses pages et ses articles en toute autonomie.',
     service: 'Site vitrine et logo',
     quote: {
@@ -78,7 +78,7 @@ export const vitrineProjects = {
     body: 'Un grand écran, un QR code, et ses invitées qui répondent depuis leur téléphone jusqu’au podium.',
     service: 'Identité visuelle',
     quote: {
-      text: 'Mes clientes ont adoré le quiz, on en parle encore au salon !',
+      text: 'Mes clientes ont adoré le quiz, on en parle encore au salon !',
       author: 'Laeti, prothésiste ongulaire',
     },
   },
@@ -91,7 +91,7 @@ export const vitrineProjects = {
     service: 'Logiciel métier',
     tags: ['Recherche UX', 'Ateliers', 'Prototypes', 'Composants Java'],
     quote: {
-      text: 'Justine comprend nos utilisateurs autant que notre code : les écrans sont enfin simples à prendre en main.',
+      text: 'Justine comprend nos utilisateurs autant que notre code : les écrans sont enfin simples à prendre en main.',
       author: 'Équipe Sismage, TotalEnergies',
     },
   },
@@ -130,8 +130,8 @@ export const vitrineOffers = {
   aside: 'Trois formules, sur mesure',
   items: [
     { id: 'vitrine', title: 'Site vitrine', text: 'Pour être trouvé et donner envie de pousser la porte.', price: 'À partir de [prix] €' },
-    { id: 'appli', title: 'Appli sur mesure', text: 'Réservations, quiz, suivi client : l’outil qui vous simplifie la vie.', price: 'À partir de [prix] €' },
-    { id: 'identite', title: 'Identité visuelle', text: 'Logo, couleurs, réseaux sociaux : une image qui vous ressemble.', price: 'À partir de [prix] €' },
+    { id: 'appli', title: 'Appli sur mesure', text: 'Réservations, quiz, suivi client : l’outil qui vous simplifie la vie.', price: 'À partir de [prix] €' },
+    { id: 'identite', title: 'Identité visuelle', text: 'Logo, couleurs, réseaux sociaux : une image qui vous ressemble.', price: 'À partir de [prix] €' },
   ],
 };
 
@@ -142,14 +142,14 @@ export const vitrineMethod = {
     { n: '01', title: 'J’écoute', text: 'Votre métier, vos clients, ce qui vous rend unique. Je repars avec votre vision, pas la mienne.' },
     { n: '02', title: 'J’imagine', text: 'Des pistes franches et colorées, qui ne ressemblent pas au site du voisin. On choisit ensemble.' },
     { n: '03', title: 'J’organise', text: 'Une grille, des règles, un planning. Sous l’apparence joyeuse, chaque détail est à sa place.' },
-    { n: '04', title: 'Je concrétise', text: 'Je développe, je teste, je mets en ligne. Et je reste là après : votre réussite compte plus que la date de remise.' },
+    { n: '04', title: 'Je concrétise', text: 'Je développe, je teste, je mets en ligne. Et je reste là après : votre réussite compte plus que la date de remise.' },
   ],
 };
 
 export const vitrineContact = {
-  title: 'ON EN PARLE ?',
-  titleLabel: 'On en parle ?',
-  lead: 'Une idée, un projet, une envie de changement ?',
+  title: 'ON EN PARLE ?',
+  titleLabel: 'On en parle ?',
+  lead: 'Une idée, un projet, une envie de changement ?',
   text: 'Racontez-moi tout autour d’un café près de Pau, ou en visio. Je vous réponds sous 48 h, avec un avis franc et des idées.',
   email: '[votre e-mail]',
   phone: '[votre téléphone]',

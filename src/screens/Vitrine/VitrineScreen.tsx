@@ -78,9 +78,9 @@ function Tab({ label, side, top }: { label: string; side: 'left' | 'right'; top:
 }
 
 /** Bandeau sombre au lettrage étiré (type de prestation). */
-function ServiceBand({ p, style, height, y, size, accent }: { p: VitrineProject; style: CSSProperties; height: number; y: number; size: number; accent?: string }) {
+function ServiceBand({ p, style, height, y, size, accent, className }: { p: VitrineProject; style: CSSProperties; height: number; y: number; size: number; accent?: string; className?: string }) {
   return (
-    <div className={cx(styles.band, styles.bandService)} role="img" aria-label={p.service} style={style}>
+    <div className={cx(styles.band, styles.bandService, className)} role="img" aria-label={p.service} style={style}>
       <FitText height={height} y={y} size={size} extra={accent && <path d={accent} />}>
         {p.service.toUpperCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')}
       </FitText>
@@ -100,7 +100,7 @@ function ProjectText({ p, style, leadClass }: { p: VitrineProject; style: CSSPro
 function Quote({ p, style, right }: { p: VitrineProject; style: CSSProperties; right?: boolean }) {
   return (
     <figure className={cx(styles.text, styles.quoteBlock, right && styles.quoteRight)} style={{ margin: 0, ...style }}>
-      <blockquote className={styles.quote}>« {p.quote.text} »</blockquote>
+      <blockquote className={styles.quote}>« {p.quote.text} »</blockquote>
       <figcaption className={styles.kicker}>— {p.quote.author}</figcaption>
     </figure>
   );
@@ -178,7 +178,7 @@ export function VitrineScreen() {
         <main>
           {/* ── 01 · MT Pilates ── */}
           <section className={styles.block} id="realisations" aria-label={pilates.name}>
-            <div className={styles.art} style={{ height: '127.5cqw' }}>
+            <div className={cx(styles.art, styles.projectArt)} style={{ height: '127.5cqw', '--art-m': '112cqw' } as CSSProperties}>
               <Tab label={pilates.tab} side="right" top={12} />
               <h2 className={styles.abs} aria-label={pilates.name} style={at(4, 9, 42)}>
                 <FitText height={477} y={477} size={636}>MT</FitText>
@@ -189,16 +189,16 @@ export function VitrineScreen() {
               <div className={cx(styles.motif, styles.checker)} aria-hidden="true" style={at(4, 85.5, 62, 10)} />
               <Shot asset="vitrine.pilates.desktop" browser style={at(4, 48, 66, 43, rot(-3, 2))} />
               <Shot asset="vitrine.pilates.mobile" style={at(64, 45, 30, 63.3, rot(5, 3))} />
-              <Pill words={pilates.tags} top={98.5} />
-              <ServiceBand p={pilates} style={at(4, 105.5, 54)} height={77} y={75} size={98} />
             </div>
+            <Pill words={pilates.tags} top={98.5} className={styles.chip} />
+            <ServiceBand p={pilates} className={styles.chip} style={at(4, 105.5, 54)} height={77} y={75} size={98} />
             <ProjectText p={pilates} style={at(52, 10, 40)} leadClass={styles.leadPilates} />
             <Quote p={pilates} right style={at(60, 117.5, 36)} />
           </section>
 
           {/* ── 02 · AuTour de mon chien ── */}
           <section className={styles.block} style={{ marginTop: '-6cqw' }} aria-label={autour.name}>
-            <div className={styles.art} style={{ height: '128cqw' }}>
+            <div className={cx(styles.art, styles.projectArt)} style={{ height: '128cqw', '--art-m': '99cqw' } as CSSProperties}>
               <Tab label={autour.tab} side="left" top={46} />
               <h2 className={styles.abs} aria-label={autour.name} style={at(4, 9, 92)}>
                 <FitText height={184} y={179} size={234}>AUTOUR</FitText>
@@ -209,8 +209,8 @@ export function VitrineScreen() {
               <WaveMotif wave={autourWave} fill="ink" style={at(30, 69, 66, 28, { borderRadius: '4cqw' })} />
               <Shot asset="vitrine.autour.desktop" browser style={at(8, 38.8, 62, 43.55, rot(2, 2))} />
               <Shot asset="vitrine.autour.mobile" style={at(73.5, 39.5, 19, 36.25, { ...rot(-4, 3), borderRadius: '2.4cqw' })} />
-              <ServiceBand p={autour} style={at(4, 116.5, 54)} height={69} y={67} size={88} />
             </div>
+            <ServiceBand p={autour} className={styles.chip} style={at(4, 116.5, 54)} height={69} y={67} size={88} />
             <ProjectText p={autour} style={at(4, 100.5, 44)} />
             <Quote p={autour} right style={at(56, 101, 40)} />
           </section>
@@ -219,14 +219,13 @@ export function VitrineScreen() {
           <section className={styles.block} aria-label={laeti.name}>
             {/* Navigateur et téléphone côte à côte (bandeau de prestation posé sur le navigateur),
                 le titre glissé sous les écrans (en partie masqué), texte et témoignage en deux colonnes. */}
-            <div className={cx(styles.art, styles.laetiArt)} style={{ height: '91cqw' }}>
+            <div className={cx(styles.art, styles.projectArt)} style={{ height: '91cqw', '--art-m': '74cqw' } as CSSProperties}>
               <Tab label={laeti.tab} side="right" top={18} />
               <h2 className={styles.abs} aria-label={laeti.name} style={at(4, 39, 92)}>
                 <FitText height={261} y={261} size={348}>LAETI</FitText>
               </h2>
               <Shot asset="vitrine.laeti.desktop" browser style={at(4, 4, 60, 40, rot(-3, 2))} />
               <Shot asset="vitrine.laeti.mobile" style={at(68, 0, 22.5, 47.4, rot(6, 3))} />
-              <ServiceBand p={laeti} style={at(8, 36.5, 40)} height={79} y={77} size={101} accent="M434 -5L455 -21L470 -21L453 -5Z" />
               <div className={styles.abs} aria-hidden="true" style={at(4, 66.5, 46)}>
                 <FitText height={76} y={75} size={97} extra={<path d="M350 -5L369 -20L384 -20L368 -5Z" />}>
                   BEAUTE DES MAINS
@@ -238,13 +237,14 @@ export function VitrineScreen() {
                 </svg>
               </div>
             </div>
+            <ServiceBand p={laeti} className={styles.chip} style={at(8, 36.5, 40)} height={79} y={77} size={101} accent="M434 -5L455 -21L470 -21L453 -5Z" />
             <ProjectText p={laeti} style={at(4, 76, 44)} />
             <Quote p={laeti} right style={at(56, 76.5, 40)} />
           </section>
 
           {/* ── 04 · Sismage ── */}
           <section className={styles.block} aria-label={sismage.name}>
-            <div className={styles.art} style={{ height: '97cqw' }}>
+            <div className={cx(styles.art, styles.projectArt)} style={{ height: '97cqw', '--art-m': '71cqw' } as CSSProperties}>
               <Tab label={sismage.tab} side="left" top={24} />
               <h2 className={styles.abs} aria-label={sismage.name} style={at(4, 54, 92)}>
                 <FitText height={164} y={160} size={208}>SISMAGE</FitText>
@@ -252,9 +252,9 @@ export function VitrineScreen() {
               <WaveMotif wave={sismageWave} fill="lime" style={at(56, 47, 40, 15, { borderRadius: '3.5cqw' })} />
               <Shot asset="vitrine.sismage.desktop" browser style={at(8, 19, 64, 44, rot(-3, 2))} />
               <Shot asset="vitrine.sismage.detail" browser style={at(42, 39.5, 34, 26, rot(5, 3))} />
-              <Pill words={sismage.tags} top={82.5} />
-              <ServiceBand p={sismage} style={at(23, 3, 54)} height={90} y={88} size={114} accent="M683 -6L706 -24L724 -24L705 -6Z" />
             </div>
+            <Pill words={sismage.tags} top={82.5} className={styles.chip} />
+            <ServiceBand p={sismage} className={styles.chip} style={at(23, 3, 54)} height={90} y={88} size={114} accent="M683 -6L706 -24L724 -24L705 -6Z" />
             <ProjectText p={sismage} style={at(77, 18, 19)} />
             <Quote p={sismage} right style={at(52, 89, 44)} />
           </section>
