@@ -6,7 +6,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 /**
  * Motion piloté en JS (le reste est en CSS, voir « Motion » dans Vitrine.module.css) :
  * - `--vel` sur la racine : vitesse de défilement lissée (−1 → 1). Les captures penchent,
- *   les grands titres s'étirent, le bandeau défilant accélère et s'incline avec elle.
+ *   les grands titres s'étirent avec elle.
  * - boutons magnétiques (`data-magnetic`, pointeur fin uniquement) : `--mx` / `--my`.
  * Rien ne tourne en mouvement réduit, et la boucle s'arrête dès que la page est au repos.
  */
@@ -20,8 +20,6 @@ export function useVitrineMotion(rootRef: RefObject<HTMLElement | null>) {
     let lastY = window.scrollY;
     let lastT = performance.now();
     let frame = 0;
-    const marquees = () =>
-      [...root.querySelectorAll<HTMLElement>('[data-marquee]')].flatMap((el) => el.getAnimations());
 
     const tick = () => {
       vel += (target - vel) * 0.14;
@@ -29,8 +27,6 @@ export function useVitrineMotion(rootRef: RefObject<HTMLElement | null>) {
       const idle = Math.abs(vel) < 0.004 && Math.abs(target) < 0.004;
       if (idle) vel = 0;
       root.style.setProperty('--vel', vel.toFixed(3));
-      // Le bandeau accélère dans le sens du scroll, et repart en arrière quand on remonte
-      for (const a of marquees()) a.updatePlaybackRate(1 + vel * 7);
       frame = idle ? 0 : requestAnimationFrame(tick);
     };
     const onScroll = () => {

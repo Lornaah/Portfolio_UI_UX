@@ -5,7 +5,6 @@ import { getImage } from '../../data/assets';
 import {
   vitrineContact as contact,
   vitrineHero as hero,
-  vitrineMarquee as marquee,
   vitrineMethod as method,
   vitrineNav as nav,
   vitrineOffers as offers,
@@ -106,27 +105,6 @@ function Words({ text, from = 0 }: { text: string; from?: number }) {
   );
 }
 
-/** Bandeau défilant : sa vitesse et son inclinaison suivent le scroll (useVitrineMotion). */
-function Marquee() {
-  const group = (k: number) => (
-    <span key={k} className={styles.marqueeGroup}>
-      {marquee.map((t) => (
-        <span key={t} className={styles.marqueeItem}>
-          {t}
-          <i className={styles.marqueeMark} />
-        </span>
-      ))}
-    </span>
-  );
-  return (
-    <div className={styles.marquee} aria-hidden="true">
-      <div className={styles.marqueeTrack} data-marquee>
-        {[0, 1, 2, 3].map(group)}
-      </div>
-    </div>
-  );
-}
-
 function ProjectText({ p, style, leadClass }: { p: VitrineProject; style: CSSProperties; leadClass?: string }) {
   return (
     <div className={styles.text} style={style}>
@@ -218,9 +196,8 @@ export function VitrineScreen() {
         </header>
 
         <main>
-          <Marquee />
           {/* ── 01 · MT Pilates ── */}
-          <section className={cx(styles.block, styles.project)} id="realisations" aria-label={pilates.name} style={{ '--trim-d': '9cqw', '--trim-s': '9cqw' } as CSSProperties}>
+          <section className={cx(styles.block, styles.project)} id="realisations" aria-label={pilates.name} style={{ '--trim-d': '6cqw', '--trim-s': '9cqw' } as CSSProperties}>
             <div className={cx(styles.art, styles.projectArt)} style={{ height: '127.5cqw', '--art-m': '118cqw' } as CSSProperties}>
               <Tab label={pilates.tab} side="right" top={12} />
               <h2 className={styles.abs} aria-label={pilates.name} style={at(4, 9, 42)}>

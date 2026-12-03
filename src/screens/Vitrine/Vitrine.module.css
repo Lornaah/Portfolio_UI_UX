@@ -785,7 +785,7 @@
  *     parallaxe à des vitesses différentes ; titres de fond plus lents ; accroches
  *     révélées mot à mot ; bandeaux imprimés ; damier en stop-motion ; frise remplie.
  *  3. Vitesse (--vel, posée par useVitrineMotion) : les captures penchent, les titres
- *     s'étirent, le bandeau défilant accélère. Au repos : vagues, pastilles, CTA vivent.
+ *     s'étirent. Au repos : vagues, pastilles, CTA vivent.
  * Les mouvements passent par des propriétés enregistrées (@property) : plusieurs
  * animations et la vitesse se composent sur un même élément sans s'écraser.
  * Sans support, ou en mouvement réduit, le contenu est complet et immobile.
@@ -832,42 +832,6 @@
 .projectArt > h2,
 .projectTitle {
   transform-origin: 50% 100%;
-}
-
-/* Bandeau défilant */
-.marquee {
-  position: relative;
-  z-index: 2;
-  width: 104%;
-  margin: calc(var(--vt-gap) + 3cqw) 0 0 -2%;
-  padding: 1.6cqw 0 1.3cqw;
-  overflow: clip;
-  background: var(--vt-ink);
-  color: var(--vt-bg);
-  transform: rotate(-1.5deg) skewX(calc(var(--vel, 0) * -10deg));
-}
-.marqueeTrack {
-  display: flex;
-  width: max-content;
-}
-.marqueeGroup {
-  display: flex;
-  flex: none;
-}
-.marqueeItem {
-  display: flex;
-  align-items: center;
-  font: 400 clamp(26px, 5.4cqw, 60px) / 1 var(--font-vt-condensed);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.marqueeMark {
-  flex: none;
-  width: 0.5em;
-  height: 0.5em;
-  margin: 0 0.55em;
-  background: var(--vt-lime);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
 }
 
 /* clip-path ne s'interpole pas vers none : états de fin explicites, avec de la marge
@@ -970,9 +934,6 @@
 @keyframes vt-spin {
   to { rotate: 270deg; }
 }
-@keyframes vt-marquee {
-  to { translate: -25% 0; }
-}
 @keyframes vt-pulse {
   0%, 70%, 100% { scale: 1; }
   8% { scale: 1.7; }
@@ -1019,9 +980,6 @@
   }
 
   /* ── 3. Au repos : la page respire ── */
-  .marqueeTrack {
-    animation: vt-marquee 26s linear infinite;
-  }
   .wavebox path {
     animation: vt-swell 5s ease-in-out infinite alternate;
   }
@@ -1244,9 +1202,6 @@
   }
   .project {
     margin-top: calc(var(--vt-gap) - var(--trim-s, 0cqw));
-  }
-  .marquee {
-    margin-top: var(--vt-gap);
   }
   .others {
     margin-top: 0;
