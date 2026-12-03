@@ -222,7 +222,7 @@
   transition: background-color 0.15s ease-out, color 0.15s ease-out, transform 0.1s ease-out;
 }
 .btn:active,
-.arrow:active {
+.arrow:active:not(:disabled) {
   transform: scale(0.97);
 }
 .navLink {
@@ -473,6 +473,76 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+/* Carrousel téléphone : masqué au-delà de 820 px */
+.snapWrap {
+  display: none;
+}
+.snap {
+  display: flex;
+  gap: 14px;
+  margin: 20px -4cqw 0;
+  padding: 0 4cqw 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4cqw;
+  scrollbar-width: none;
+  list-style: none;
+  overscroll-behavior-x: contain;
+}
+.snap::-webkit-scrollbar {
+  display: none;
+}
+.snapCard {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: min(82%, 420px);
+  overflow: hidden;
+  border: 2px solid var(--vt-ink);
+  border-radius: 18px;
+  background: var(--vt-bg);
+  scroll-snap-align: start;
+}
+.snapImage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-bottom: 2px solid var(--vt-ink);
+  background: var(--vt-shot);
+}
+.snapBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 18px;
+}
+.snapBody .captionNumber {
+  color: var(--vt-deep);
+}
+.snapBody .captionTitle {
+  color: var(--vt-ink);
+  font-size: 26px;
+}
+.snapBody .captionTags {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.snapBody .tag {
+  padding: 4px 9px;
+  border: 1.5px solid var(--vt-ink);
+  color: var(--vt-ink);
+}
+.snapWrap .cascadeNav {
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
 .cascadeFooter {
   display: flex;
   flex-direction: column;
@@ -509,7 +579,7 @@
   color: var(--vt-ink);
   cursor: pointer;
 }
-.arrow:hover {
+.arrow:hover:not(:disabled) {
   background: var(--vt-lime);
   color: var(--vt-ink);
 }
@@ -804,8 +874,15 @@
   }
 }
 
-/* Méthode : sous 820 px, frise verticale (barre à gauche, étapes empilées) */
+/* Sous 820 px : carrousel à faire défiler au doigt, frise Méthode verticale */
 @container (max-width: 819px) {
+  .cascade,
+  .cascadeFooter {
+    display: none;
+  }
+  .snapWrap {
+    display: block;
+  }
   .frieze {
     margin-top: 28px;
     padding-left: 44px;
@@ -889,52 +966,6 @@
   .quoteRight {
     align-items: flex-start;
     text-align: left;
-  }
-  .cascade {
-    height: auto;
-    aspect-ratio: 1 / 1;
-    margin-top: 20px;
-  }
-  .slide {
-    margin: 0 3px;
-    border-width: 2px;
-    border-radius: 14px;
-  }
-  .slide3,
-  .slide4 {
-    width: 0;
-    margin: 0;
-    border-width: 0;
-  }
-  .slide2 {
-    width: 12px;
-    border-radius: 6px;
-  }
-  .slide1 {
-    width: 28px;
-    border-radius: 10px;
-  }
-  /* 4 tranches (80 px) + 5 marges (30 px) : la carte prend le reste */
-  .slideOn {
-    width: calc(100% - 110px);
-    box-shadow: 6px 6px 0 var(--vt-lime);
-  }
-  .slideOn .slideImage {
-    border-radius: 12px;
-  }
-  .caption {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    width: auto;
-    max-width: none;
-    gap: 6px;
-    padding: 10px 12px;
-    border-radius: 12px;
-  }
-  .tag {
-    padding: 4px 8px;
-    border-width: 1.5px;
   }
   .cascadeDesc,
   .othersIntro {

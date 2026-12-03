@@ -93,6 +93,8 @@ export function OtherProjects() {
         })}
       </div>
 
+      <SnapCarousel />
+
       <div className={styles.cascadeFooter}>
         <p className={`${styles.body} ${styles.cascadeDesc}`}>{project.desc}</p>
         <div className={styles.cascadeNav}>
@@ -108,5 +110,64 @@ export function OtherProjects() {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Version téléphone (sous 820 px) : liste à faire défiler au doigt, une carte à la fois.
+ * La suivante dépasse au bord pour inviter au geste ; légende sous l'image, toujours lisible.
+ */
+function SnapCarousel() {
+  const list = useRef<HTMLUListElement>(null);
+  const [index, setIndex] = useState(0);
+  const count = otherProjects.length;
+
+  const onScroll = () => {
+    const el = list.current;
+    const first = el?.firstElementChild as HTMLElement | null;
+    if (!el || !first) return;
+    const step = first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || '0');
+    setIndex(Math.min(count - 1, Math.max(0, Math.round(el.scrollLeft / step))));
+  };
+  const goTo = (i: number) => {
+    const el = list.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (!el || !card) return;
+    el.scrollTo({ left: card.offsetLeft - el.offsetLeft - parseFloat(getComputedStyle(el).scrollPaddingLeft || '0'), behavior: 'smooth' });
+  };
+
+  return (
+    <div className={styles.snapWrap}>
+      <ul ref={list} className={styles.snap} aria-label={copy.carouselLabel} onScroll={onScroll}>
+        {otherProjects.map((item, i) => (
+          <li key={item.id} className={styles.snapCard} aria-label={`${pad(copy.firstNumber + i)} · ${item.title}`}>
+            <ImageSlot
+              id={`vitrine.other.${item.id}`}
+              className={styles.snapImage}
+              placeholder={<span className={styles.shotLabel}>Capture provisoire</span>}
+            />
+            <div className={styles.snapBody}>
+              <span className={styles.captionNumber}>{pad(copy.firstNumber + i)}</span>
+              <span className={styles.captionTitle}>{item.title}</span>
+              <p className={styles.body}>{item.desc}</p>
+              <span className={styles.captionTags}>
+                {item.tags.map((t) => <span key={t} className={styles.tag}>{t}</span>)}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className={styles.cascadeNav}>
+        <button type="button" className={styles.arrow} aria-label={copy.prev} disabled={index === 0} onClick={() => goTo(index - 1)}>
+          <Chevron />
+        </button>
+        <span className={`${styles.kicker} ${styles.counter}`} aria-live="polite">
+          {pad(copy.firstNumber + index)} / {pad(copy.total)}
+        </span>
+        <button type="button" className={`${styles.arrow} ${styles.arrowNext}`} aria-label={copy.next} disabled={index === count - 1} onClick={() => goTo(index + 1)}>
+          <Chevron />
+        </button>
+      </div>
+    </div>
   );
 }
