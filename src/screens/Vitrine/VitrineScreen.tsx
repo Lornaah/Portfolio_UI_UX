@@ -17,7 +17,7 @@ import type { Wave } from './waves';
 import styles from './Vitrine.module.css';
 
 const FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Space+Grotesk:wght@500;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Space+Grotesk:wght@500&display=swap';
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -45,9 +45,9 @@ function Shot({ asset, browser, className, style }: { asset: string; browser?: b
   );
 }
 
-function Pill({ words, top }: { words: string[]; top: number }) {
+function Pill({ words, top, className }: { words: string[]; top: number; className?: string }) {
   return (
-    <p className={styles.pill} style={{ top: `${top}cqw` }}>
+    <p className={cx(styles.pill, className)} style={{ top: `${top}cqw` }}>
       <i className={styles.dot} aria-hidden="true" />
       {words.map((w) => (
         <span key={w} style={{ display: 'contents' }}>
@@ -133,20 +133,20 @@ export function VitrineScreen() {
               <span>{nav.kicker}</span>
               <span className={styles.desktopOnly} style={{ display: 'flex', gap: '2.4cqw' }}>
                 {nav.links.map((l) => (
-                  <a key={l.href} href={l.href} style={{ textDecoration: 'none' }}>{l.label}</a>
+                  <a key={l.href} className={styles.navLink} href={l.href}>{l.label}</a>
                 ))}
               </span>
             </nav>
-            <h1 className={styles.abs} aria-label={hero.fullName} style={at(4, 6, 92)}>
+            <h1 className={cx(styles.abs, styles.heroName)} aria-label={hero.fullName} style={at(4, 6, 92)}>
               <FitText height={185} y={181} size={236}>{hero.firstName}</FitText>
             </h1>
-            <Pill words={hero.traits} top={28} />
+            <Pill words={hero.traits} top={28} className={styles.heroPill} />
             <WaveMotif wave={headerWave} fill="ink" className={styles.heroDeco} style={at(4, 59, 34, 24, { borderRadius: '3cqw' })} />
             <div className={cx(styles.motif, styles.checker, styles.heroDeco)} aria-hidden="true" style={at(74, 74, 22, 34)} />
             <Shot asset="vitrine.hero.desktop" browser className={styles.heroDeco} style={at(4, 73, 54, 37, rot(-3, 2))} />
             <Shot asset="vitrine.hero.mobile-a" className={styles.heroDeco} style={at(61, 60, 28, 59, rot(8, 3))} />
             <Shot asset="vitrine.hero.mobile-b" className={styles.heroDeco} style={at(34, 54, 29.5, 62.3, rot(-3, 6))} />
-            <div className={cx(styles.band, styles.heroDeco)} aria-hidden="true" style={{ top: '114cqw', zIndex: 5, padding: '3.6cqw 3cqw 2.2cqw' }}>
+            <div className={cx(styles.band, styles.heroDeco)} aria-hidden="true" style={{ top: '114cqw', zIndex: 7, padding: '3.6cqw 3cqw 2.2cqw' }}>
               <FitText height={161} y={158} size={210}>{hero.lastName}</FitText>
             </div>
             <div className={cx(styles.abs, styles.desktopOnly)} aria-hidden="true" style={{ left: '46cqw', bottom: '-3cqw', width: '50cqw' }}>
