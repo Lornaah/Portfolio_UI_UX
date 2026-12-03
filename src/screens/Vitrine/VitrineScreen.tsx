@@ -90,25 +90,10 @@ function ServiceBand({ p, style, height, y, size, accent, className }: { p: Vitr
   );
 }
 
-/** Découpe un texte en mots animables (`--i` : rang, `--p` : avancement 0 → 1). Les espaces restent hors des spans. */
-function Words({ text, from = 0 }: { text: string; from?: number }) {
-  const words = text.split(' ');
-  return (
-    <>
-      {words.map((w, i) => (
-        <span key={i}>
-          <span className={styles.word} style={{ '--i': from + i, '--p': i / Math.max(1, words.length - 1) } as CSSProperties}>{w}</span>
-          {i < words.length - 1 && ' '}
-        </span>
-      ))}
-    </>
-  );
-}
-
 function ProjectText({ p, style, leadClass }: { p: VitrineProject; style: CSSProperties; leadClass?: string }) {
   return (
     <div className={styles.text} style={style}>
-      <p className={cx(styles.lead, styles.scrub, leadClass ?? styles.leadProject)}><Words text={p.lead} /></p>
+      <p className={cx(styles.lead, leadClass ?? styles.leadProject)}>{p.lead}</p>
       <p className={styles.body}>{p.body}</p>
     </div>
   );
@@ -182,9 +167,9 @@ export function VitrineScreen() {
           </div>
           <div className={cx(styles.text, styles.heroText)} style={at(4, 35.5, 50, undefined, { zIndex: 6 })}>
             <p className={cx(styles.lead, styles.leadHero)}>
-              <Words text={hero.lead[0]} />
+              {hero.lead[0]}
               <br />
-              <Words text={hero.lead[1]} from={hero.lead[0].split(' ').length} />
+              {hero.lead[1]}
             </p>
             <a className={styles.btn} href={hero.cta.href} data-magnetic>{hero.cta.label}</a>
           </div>
@@ -327,7 +312,7 @@ export function VitrineScreen() {
               <h2 className={styles.contactTitle} aria-label={contact.titleLabel}>
                 <FitText height={103} y={100} size={131}>{contact.title}</FitText>
               </h2>
-              <p className={cx(styles.lead, styles.scrub, styles.contactLead)}><Words text={contact.lead} /></p>
+              <p className={cx(styles.lead, styles.contactLead)}>{contact.lead}</p>
               <p className={cx(styles.body, styles.contactText)}>{contact.text}</p>
               <div className={styles.contactRow}>
                 <div className={styles.contactLinks}>

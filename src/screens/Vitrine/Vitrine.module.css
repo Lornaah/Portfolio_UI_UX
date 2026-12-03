@@ -782,8 +782,9 @@
  * Trois couches, toutes sur translate / rotate / scale / opacity / clip-path :
  *  1. Ouverture (une fois) : l'affiche se compose.
  *  2. Scroll (animation-timeline) : captures jetées sur la table avec rebond, puis en
- *     parallaxe à des vitesses différentes ; titres de fond plus lents ; accroches
- *     révélées mot à mot ; bandeaux imprimés ; damier en stop-motion ; frise remplie.
+ *     parallaxe à des vitesses différentes ; titres de fond plus lents ; bandeaux
+ *     imprimés ; damier en stop-motion ; frise remplie. Le texte courant, lui, ne
+ *     s'anime pas : ce sont les écrans qui apparaissent.
  *  3. Vitesse (--vel, posée par useVitrineMotion) : les captures penchent, les titres
  *     s'étirent. Au repos : vagues, pastilles, CTA vivent.
  * Les mouvements passent par des propriétés enregistrées (@property) : plusieurs
@@ -852,15 +853,6 @@
   from { clip-path: inset(-40% 100% -10% 0 round 4cqw); }
   to { clip-path: inset(-40% 0 -10% 0 round 4cqw); }
 }
-@keyframes vt-type {
-  from { opacity: 0; translate: 0 14px; filter: blur(8px); }
-}
-@keyframes vt-word {
-  from { opacity: 0; translate: 0 70%; rotate: 7deg; filter: blur(6px); }
-}
-@keyframes vt-ink {
-  from { opacity: 0.14; }
-}
 /* Captures : arrivée de loin, dépassement, puis repos (le rebond est dans les keyframes) */
 @keyframes vt-toss {
   from { opacity: 0; --sc: 1.35; --rz: var(--toss, 12deg); }
@@ -878,6 +870,10 @@
 }
 @keyframes vt-hero-out {
   to { --py: var(--out-y, 0px); --rs: var(--out-r, 0deg); }
+}
+@keyframes vt-screen {
+  from { opacity: 0; translate: 0 10cqw; scale: 0.86; }
+  35% { opacity: 1; }
 }
 @keyframes vt-power-on {
   from { clip-path: inset(0 0 100% 0); }
@@ -955,20 +951,6 @@
   .heroPill {
     animation: vt-strip 0.6s var(--ease-out) 0.3s both;
   }
-  .heroText .word {
-    display: inline-block;
-    transform-origin: 0 100%;
-    animation: vt-word 0.6s var(--ease-out) both;
-    animation-delay: calc(0.4s + var(--i) * 0.05s);
-  }
-  .heroText .btn,
-  .about > * {
-    animation: vt-type 0.5s var(--ease-out) both;
-  }
-  .heroText .btn { animation-delay: 0.9s; }
-  .about > :nth-child(1) { animation-delay: 0.6s; }
-  .about > :nth-child(2) { animation-delay: 0.68s; }
-  .about > :nth-child(3) { animation-delay: 0.76s; }
   .heroArt .shot {
     animation: vt-toss 0.85s var(--ease-out) both;
   }
@@ -1068,15 +1050,6 @@
       animation-timeline: view();
       animation-range: cover;
     }
-    /* Accroches : l'encre monte mot à mot avec le scroll */
-    .scrub {
-      view-timeline: --vt-lead block;
-    }
-    .scrub .word {
-      animation: vt-ink linear both;
-      animation-timeline: --vt-lead;
-      animation-range: cover calc(5% + var(--p) * 22%) cover calc(13% + var(--p) * 22%);
-    }
     /* Bandeaux sombres et pastilles : imprimés au passage */
     .project .bandService {
       animation: vt-print linear both;
@@ -1088,18 +1061,22 @@
       animation-timeline: view();
       animation-range: entry 0% cover 22%;
     }
-    /* Textes : chaque ligne se met au point en entrant */
-    .project .text > :not(.scrub),
-    .othersIntro,
-    .cascadeDesc,
-    .offersSection > .kicker,
-    .step > :not(i),
-    .contactCard > p:not(.scrub),
-    .contactRow {
-      animation: vt-type linear both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 100%;
+    /* Autres projets : les écrans du carrousel se lèvent l'un après l'autre.
+       (timeline nommée : les cartes mobiles vivent dans un conteneur qui défile à l'horizontale) */
+    .cascade,
+    .snapWrap {
+      view-timeline: --vt-cards block;
     }
+    .cascade > .slide,
+    .snapCard {
+      animation: vt-screen linear both;
+      animation-timeline: --vt-cards;
+      animation-range: entry calc(var(--n, 0) * 7%) entry calc(70% + var(--n, 0) * 7%);
+      animation-timing-function: var(--ease-out);
+    }
+    .cascade > .slide:nth-child(4), .cascade > .slide:nth-child(6), .snapCard:nth-child(2) { --n: 1; }
+    .cascade > .slide:nth-child(3), .cascade > .slide:nth-child(7), .snapCard:nth-child(3) { --n: 2; }
+    .cascade > .slide:nth-child(2), .cascade > .slide:nth-child(8) { --n: 3; }
     .tabRight,
     .tabLeft {
       animation: vt-tab-r linear both;
