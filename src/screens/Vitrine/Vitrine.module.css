@@ -778,6 +778,27 @@
   background-image: var(--grain);
 }
 
+/* ── Apparition des mockups au scroll ───────────────────
+ * Seule animation de la page : chaque mockup (cadre compris, pas son contenu) se pose
+ * une fois en entrant dans la fenêtre. [data-reveal] et [data-shown] sont posés par
+ * useShotReveal ; sans eux les mockups sont visibles normalement.
+ * scale / rotate s'ajoutent à la rotation inline (transform) sans la remplacer.
+ */
+.root[data-reveal] .shot {
+  opacity: 0;
+  scale: 0.86;
+  rotate: 5deg;
+  transition: opacity 0.45s ease-out, scale 0.7s var(--ease-out), rotate 0.7s var(--ease-out);
+}
+.root[data-reveal] .shot:nth-of-type(even) {
+  rotate: -5deg;
+}
+.root[data-reveal] .shot[data-shown] {
+  opacity: 1;
+  scale: 1;
+  rotate: 0deg;
+}
+
 /* ── Trois paliers ──────────────────────────────────────
  * PC (≥ 1024 px)        : composition éditoriale, textes posés sur les visuels.
  * Tablette (640–1023 px) : mêmes visuels, textes et pastilles remis dans le flux,

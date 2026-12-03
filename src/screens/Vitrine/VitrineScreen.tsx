@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { ImageSlot } from '../../components/ImageSlot';
 import { getImage } from '../../data/assets';
@@ -12,6 +13,7 @@ import {
 import type { VitrineProject } from '../../data/vitrine';
 import { FitText } from './FitText';
 import { OtherProjects } from './OtherProjects';
+import { useShotReveal } from './useShotReveal';
 import { autourWave, headerWave, sismageWave } from './waves';
 import type { Wave } from './waves';
 import styles from './Vitrine.module.css';
@@ -39,7 +41,7 @@ const rot = (deg: number, z: number): CSSProperties => ({ transform: `rotate(${d
 function Shot({ asset, browser, className, style }: { asset: string; browser?: boolean; className?: string; style: CSSProperties }) {
   const { alt } = getImage(asset);
   return (
-    <figure className={cx(styles.shot, browser && styles.browser, className)} style={style} aria-label={alt || undefined}>
+    <figure className={cx(styles.shot, browser && styles.browser, className)} style={style} aria-label={alt || undefined} data-shot>
       <ImageSlot id={asset} className={styles.fill} placeholder={<span className={styles.shotLabel}>Capture provisoire</span>} />
     </figure>
   );
@@ -112,11 +114,13 @@ function Quote({ p, style, right }: { p: VitrineProject; style: CSSProperties; r
 export function VitrineScreen() {
   const { pilates, autour, laeti, sismage } = projects;
   const grain = getImage('vitrine.grain').src;
+  const rootRef = useRef<HTMLDivElement>(null);
+  useShotReveal(rootRef);
 
   return (
     <div className={styles.page}>
       <link rel="stylesheet" href={FONTS_HREF} precedence="default" />
-      <div className={styles.root}>
+      <div className={styles.root} ref={rootRef}>
         {/* Motif de croix (Laeti) */}
         <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
           <defs>
