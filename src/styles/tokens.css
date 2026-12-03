@@ -124,3 +124,18 @@
   --c-cine-text: #e3e3e0;
   --c-hooded: #34342f;   /* silhouette encapuchonnée */
 }
+
+/* ── Vitrine « ton sur ton » (/vitrine) ──────────────── */
+:root {
+  --vt-bg: #f3f1e6;       /* crème : fond, texte sur aplat */
+  --vt-ink: #2b1a26;      /* prune profonde : texte, traits, aplats */
+  --vt-deep: #4b2e40;     /* prune foncée : onglets, seconde ligne de titre */
+  --vt-title: #7a6270;    /* prune moyenne : grands titres de projet */
+  --vt-lime: #c9d63a;     /* citron vert : ombres portées, surlignage, damier */
+  --vt-pink: #f2a6b6;     /* rose : puces d'onglet, bouton de contact */
+  --vt-shot: #d7d3cb;     /* fond des captures en attente */
+  --vt-max: 1100px;
+  --font-vt-display: 'Black Han Sans', 'Anton', sans-serif;
+  --font-vt-condensed: 'Anton', sans-serif;
+  --font-vt-body: 'Space Grotesk', system-ui, sans-serif;
+}

@@ -78,6 +78,20 @@ Astuce : dans la console du navigateur, `document.querySelectorAll('[data-asset-
 | `sfx.page` | Page arrachée |
 | `sfx.medal` | Médaille décrochée |
 
+## Vitrine « ton sur ton » (`/vitrine`)
+
+Captures encadrées (navigateur ou téléphone) ; sans `src`, elles affichent « Capture provisoire ».
+
+| Identifiant | Élément |
+|---|---|
+| `vitrine.grain` | Grain papier (fourni : `images/vitrine/grain.png`) |
+| `vitrine.hero.desktop` · `vitrine.hero.mobile-a` · `vitrine.hero.mobile-b` | Captures de l'en-tête |
+| `vitrine.pilates.desktop` · `vitrine.pilates.mobile` | MT Pilates |
+| `vitrine.autour.desktop` · `vitrine.autour.mobile` | AuTour de mon chien (fournies) |
+| `vitrine.laeti.desktop` · `vitrine.laeti.mobile-a` · `vitrine.laeti.mobile-b` | Laeti |
+| `vitrine.sismage.desktop` · `vitrine.sismage.detail` | Sismage |
+| `vitrine.other.<id>` | Carte du carrousel « Autres projets » (`src/data/vitrine.ts`) |
+
 ## Identifiants dynamiques (un par élément de contenu)
 
 | Modèle | Élément |

@@ -5,7 +5,7 @@ import { DemoNav } from './demo/DemoNav';
 import { Stage } from './components/Stage';
 import { CharacterSelectScreen } from './screens/CharacterSelect/CharacterSelectScreen';
 import { LaunchScreen } from './screens/Launch/LaunchScreen';
-import { AchievementsScreen, CharacterScreen, MapScreen, TalentsScreen } from './screens/lazy';
+import { AchievementsScreen, CharacterScreen, MapScreen, TalentsScreen, VitrineScreen } from './screens/lazy';
 import { GameLayout } from './screens/Lobby/GameLayout';
 import { TextVersionScreen } from './screens/TextVersion/TextVersionScreen';
 import { SettingsProvider } from './state/Settings';
@@ -30,6 +30,8 @@ export function App() {
         <Routes>
           {/* Version texte : page HTML classique, hors scène de jeu */}
           <Route path="/version-texte" element={<TextVersionScreen />} />
+          {/* Vitrine « ton sur ton » : portfolio une page pour commerçants et indépendants */}
+          <Route path="/vitrine" element={<Suspense fallback={null}><VitrineScreen /></Suspense>} />
           <Route
             path="*"
             element={

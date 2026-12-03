@@ -1,0 +1,729 @@
+/*
+ * Vitrine « ton sur ton ».
+ * Toutes les mesures sont en cqw (largeur du conteneur .root, 1100 px max) :
+ * la composition éditoriale garde ses proportions de 700 à 1100 px,
+ * puis se réorganise en une colonne sous 700 px (@container plus bas).
+ */
+
+.page {
+  min-height: 100vh;
+  background: var(--vt-bg);
+  color: var(--vt-ink);
+}
+
+.root {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  max-width: var(--vt-max);
+  margin: 0 auto;
+  background: var(--vt-bg);
+  color: var(--vt-ink);
+  font-family: var(--font-vt-body);
+}
+
+/* La composition est mesurée en content-box (bordures et marges internes
+   s'ajoutent aux cotes) : on annule ici le border-box global. */
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: content-box;
+}
+
+.root a {
+  color: inherit;
+}
+
+/* ── Briques de composition ─────────────────────────── */
+.block {
+  position: relative;
+}
+.art {
+  position: relative;
+  height: 125cqw;
+}
+.abs {
+  position: absolute;
+  margin: 0;
+}
+.fit {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: currentColor;
+  overflow: visible;
+}
+.display {
+  font-family: var(--font-vt-display);
+}
+.condensed {
+  font-family: var(--font-vt-condensed);
+}
+.projectTitle,
+.block h2 {
+  color: var(--vt-title);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+
+/* ── Typographie ────────────────────────────────────── */
+.kicker {
+  margin: 0;
+  color: var(--vt-ink);
+  font: var(--fw-bold) clamp(12px, 1.25cqw, 14px) / 1.3 var(--font-vt-body);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.body {
+  margin: 0;
+  color: var(--vt-ink);
+  font: var(--fw-medium) clamp(16px, 1.5cqw, 17px) / 1.5 var(--font-vt-body);
+  hyphens: auto;
+}
+.lead {
+  margin: 0;
+  color: var(--vt-ink);
+  font: var(--fw-bold) clamp(21px, 2.7cqw, 31px) / 1.14 var(--font-vt-body);
+  letter-spacing: -0.01em;
+}
+.leadHero {
+  font-size: clamp(23px, 3.1cqw, 35px);
+}
+.leadProject {
+  font-size: clamp(18px, 2cqw, 22px);
+}
+.leadPilates {
+  font-size: clamp(19px, 2.2cqw, 25px);
+}
+.quote {
+  margin: 0;
+  color: var(--vt-ink);
+  font: italic var(--fw-medium) clamp(14px, 1.4cqw, 16px) / 1.5 var(--font-vt-body);
+}
+.keyword {
+  color: var(--vt-ink);
+  font: 400 clamp(30px, 4.6cqw, 52px) / 1 var(--font-vt-condensed);
+  text-transform: uppercase;
+}
+
+/* ── Blocs de texte posés sur la composition ────────── */
+.text {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.5cqw, 18px);
+}
+.quoteBlock {
+  gap: 0.6cqw;
+}
+.quoteRight {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.about {
+  gap: 1.1cqw;
+  padding-left: 2.2cqw;
+  border-left: 0.35cqw solid var(--vt-ink);
+}
+.aboutHighlight {
+  margin: 0;
+  color: var(--vt-ink);
+  font: var(--fw-bold) clamp(16px, 1.6cqw, 18px) / 1.55 var(--font-vt-body);
+}
+.aboutHighlight mark {
+  padding: 0.1em 0.3em;
+  background: var(--vt-lime);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ── Pastille de mots-clés, bandeau, bouton ─────────── */
+.pill {
+  position: absolute;
+  left: 4cqw;
+  right: 4cqw;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: clamp(7px, 1cqw, 12px) clamp(11px, 1.8cqw, 22px);
+  border-radius: var(--r-pill);
+  background: var(--vt-ink);
+  color: var(--vt-bg);
+  list-style: none;
+}
+.pill .kicker {
+  color: inherit;
+}
+.dot {
+  flex: none;
+  width: clamp(6px, 1.1cqw, 13px);
+  height: clamp(6px, 1.1cqw, 13px);
+  border-radius: 50%;
+  background: var(--vt-lime);
+}
+
+.band {
+  position: absolute;
+  left: 4cqw;
+  right: 4cqw;
+  z-index: 1;
+  padding: 2.2cqw 3cqw;
+  border-radius: 4cqw;
+  background: var(--vt-ink);
+  color: var(--vt-bg);
+}
+.bandService {
+  right: auto;
+  z-index: 5;
+  padding: 2.3cqw 3.3cqw 2.1cqw;
+  border-radius: var(--r-pill);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  background: var(--vt-ink);
+  color: var(--vt-bg);
+  font: var(--fw-bold) 14px / 1 var(--font-vt-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.root .btn {
+  color: var(--vt-bg);
+}
+.root .btn:hover {
+  background: var(--vt-deep);
+}
+
+/* ── Motifs décoratifs ──────────────────────────────── */
+.motif {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 1cqw;
+}
+.motif > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wavebox {
+  background: var(--vt-deep);
+}
+.waveInk {
+  fill: var(--vt-ink);
+}
+.waveLime {
+  fill: var(--vt-lime);
+}
+.checker {
+  --q: 3cqw;
+  background: conic-gradient(var(--vt-lime) 25%, #0000 0 50%, var(--vt-lime) 0 75%, #0000 0) 0 0 / var(--q) var(--q);
+}
+.crosses {
+  stroke: var(--vt-lime);
+}
+
+/* ── Captures (téléphone ou navigateur) ─────────────── */
+.shot {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+  background: var(--vt-shot);
+  border: 0.35cqw solid var(--vt-ink);
+  border-radius: 3.4cqw;
+  box-shadow: 1cqw 1cqw 0 var(--vt-lime);
+}
+.root .fill {
+  position: absolute;
+  inset: 0;
+}
+.shot img {
+  object-fit: fill;
+}
+.browser {
+  border-radius: 1.4cqw;
+  border-top-width: 2.6cqw;
+}
+.browser::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 1.2cqw;
+  top: -1.75cqw;
+  width: 0.9cqw;
+  height: 0.9cqw;
+  border-radius: 50%;
+  background: var(--vt-shot);
+  box-shadow: 1.5cqw 0 0 var(--vt-shot), 3cqw 0 0 var(--vt-shot);
+}
+.shotLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1cqw;
+  color: var(--vt-ink);
+  font: var(--fw-bold) clamp(9px, 1.05cqw, 12px) / 1.3 var(--font-vt-body);
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ── Onglet vertical de numérotation ────────────────── */
+.tab {
+  position: absolute;
+  z-index: 6;
+  padding: 2.2cqw 0;
+  background: var(--vt-ink);
+  color: var(--vt-bg);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font: var(--fw-bold) clamp(11px, 1.15cqw, 13px) / 3.4cqw var(--font-vt-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.tab::before {
+  content: '';
+  display: inline-block;
+  width: 1cqw;
+  height: 1cqw;
+  margin-bottom: 1.2cqw;
+  border-radius: 50%;
+  background: var(--vt-pink);
+}
+.tabRight {
+  right: 0;
+  border-radius: 1.7cqw 0 0 1.7cqw;
+}
+.tabLeft {
+  left: 0;
+  border-radius: 0 1.7cqw 1.7cqw 0;
+}
+
+/* ── Sections en flux ───────────────────────────────── */
+.section {
+  position: relative;
+  padding: 5cqw 4cqw;
+}
+
+/* Autres projets : carrousel en cascade */
+.others {
+  padding-bottom: 2cqw;
+}
+.othersTitle {
+  margin: 0;
+  color: var(--vt-title);
+}
+.othersIntro {
+  max-width: 46cqw;
+  margin-top: 2cqw;
+}
+.cascade {
+  display: flex;
+  justify-content: center;
+  gap: 1.4cqw;
+  height: 32cqw;
+  margin-top: 3cqw;
+}
+.slide {
+  position: relative;
+  flex: none;
+  margin: 0;
+  overflow: hidden;
+  background: var(--vt-shot);
+  border: 0.3cqw solid var(--vt-ink);
+  border-radius: 2cqw;
+}
+.root .slide {
+  box-sizing: border-box;
+}
+.slide3 {
+  width: 2.4cqw;
+  border-radius: 1cqw;
+}
+.slide2 {
+  width: 5cqw;
+  border-radius: 1.4cqw;
+}
+.slide1 {
+  width: 9cqw;
+}
+.slideOn {
+  width: 49cqw;
+  overflow: visible;
+  box-shadow: 1cqw 1cqw 0 var(--vt-lime);
+}
+.slide .slideImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2cqw;
+}
+.caption {
+  position: absolute;
+  left: 1.6cqw;
+  bottom: 1.6cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7cqw;
+  padding: 1.3cqw 1.8cqw 1.4cqw;
+  border-radius: 1.6cqw;
+  background: var(--vt-ink);
+  color: var(--vt-bg);
+}
+.captionNumber {
+  color: var(--vt-lime);
+  font: var(--fw-bold) clamp(10px, 1.05cqw, 12px) / 1 var(--font-vt-body);
+  letter-spacing: 0.14em;
+}
+.captionTitle {
+  font: 400 clamp(20px, 2.6cqw, 30px) / 1 var(--font-vt-condensed);
+  text-transform: uppercase;
+}
+.captionTags {
+  display: flex;
+  gap: 0.6cqw;
+}
+.tag {
+  padding: 0.5cqw 1.1cqw;
+  border: 0.25cqw solid var(--vt-bg);
+  border-radius: var(--r-pill);
+  color: var(--vt-bg);
+  font: var(--fw-bold) clamp(10px, 1cqw, 12px) / 1 var(--font-vt-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cascadeFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8cqw;
+  margin-top: 3cqw;
+  text-align: center;
+}
+.cascadeDesc {
+  max-width: 46cqw;
+  text-align: center;
+}
+.cascadeNav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.4cqw;
+}
+.counter {
+  min-width: 7em;
+  text-align: center;
+}
+.arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(44px, 5cqw, 56px);
+  height: clamp(44px, 5cqw, 56px);
+  padding: 0;
+  border: 0.35cqw solid var(--vt-ink);
+  border-radius: 50%;
+  background: var(--vt-bg);
+  color: var(--vt-ink);
+  cursor: pointer;
+}
+.arrowNext {
+  background: var(--vt-ink);
+  color: var(--vt-bg);
+}
+.arrowNext svg {
+  transform: scaleX(-1);
+}
+.arrow svg {
+  width: 45%;
+  height: 45%;
+}
+
+/* Offres */
+.offersSection {
+  padding-bottom: 3cqw;
+}
+.offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 3.4cqw;
+  margin-top: 3cqw;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  padding: 3cqw;
+  border: 0.35cqw solid var(--vt-ink);
+  border-radius: 3.4cqw;
+  background: var(--vt-bg);
+  box-shadow: 1cqw 1cqw 0 var(--vt-lime);
+}
+.cardTitle {
+  margin: 0;
+}
+.price {
+  margin-top: auto;
+  padding-top: 1cqw;
+}
+
+/* Méthode : frise */
+.methodTitle {
+  width: 74%;
+  margin: 2cqw 0 0;
+  color: var(--vt-ink);
+}
+.methodTitle2 {
+  margin: 1.6cqw 0 0 16%;
+  color: var(--vt-deep);
+}
+.frieze {
+  position: relative;
+  margin-top: 6cqw;
+}
+.friezeBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2.6cqw;
+  border-radius: var(--r-pill);
+  background: var(--vt-ink);
+}
+.friezeGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+  padding: calc(6.4cqw + var(--i) * 3.6cqw) 0 0 1.4cqw;
+}
+.step::before {
+  content: '';
+  position: absolute;
+  left: 1.9cqw;
+  top: 2.6cqw;
+  width: 0.2cqw;
+  height: calc(2.6cqw + var(--i) * 3.6cqw);
+  background: var(--vt-ink);
+}
+.stepDot {
+  position: absolute;
+  left: 1.4cqw;
+  top: 0.7cqw;
+  width: 1.2cqw;
+  height: 1.2cqw;
+  border-radius: 50%;
+  background: var(--vt-lime);
+}
+.stepTitle {
+  margin: 0;
+}
+
+/* Contact */
+.contactCard {
+  padding: 6cqw 5cqw;
+  border-radius: 5cqw;
+  background: var(--vt-ink);
+  color: var(--vt-bg);
+}
+.contactCard .lead,
+.contactCard .body {
+  color: var(--vt-bg);
+}
+.contactTitle {
+  margin: 0;
+}
+.contactLead {
+  margin-top: 4cqw;
+}
+.contactText {
+  max-width: 34em;
+  margin-top: 1.4cqw;
+}
+.contactRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2cqw 5cqw;
+  margin-top: 4cqw;
+}
+.contactLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+}
+.root .contactLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--vt-bg);
+  font: var(--fw-bold) clamp(18px, 2.6cqw, 28px) / 1.2 var(--font-vt-body);
+}
+.root .contactLink:hover {
+  color: var(--vt-lime);
+}
+.root .contactBtn {
+  align-self: center;
+  min-height: 64px;
+  padding: 0 40px;
+  background: var(--vt-pink);
+  color: var(--vt-ink);
+  font-size: 17px;
+}
+.root .contactBtn:hover {
+  background: var(--vt-lime);
+  color: var(--vt-ink);
+}
+
+/* Grain papier, en multiplication sur toute la page */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.16;
+  background-image: var(--grain);
+}
+
+/* ── Une colonne sous 700 px ────────────────────────── */
+@container (max-width: 700px) {
+  .text {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 18px 4cqw 0;
+  }
+  .text:last-child {
+    padding-bottom: 36px;
+  }
+  .desktopOnly {
+    display: none !important;
+  }
+  .heroDeco {
+    translate: 0 32cqw;
+  }
+  .heroArt {
+    height: 173.5cqw !important;
+  }
+  .text.heroText {
+    position: absolute !important;
+    left: 4cqw !important;
+    top: 38cqw !important;
+    width: 92cqw !important;
+    padding: 0;
+  }
+  .quoteRight {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .cascade {
+    gap: 6px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    margin-top: 20px;
+  }
+  .slide3 {
+    display: none;
+  }
+  .slide2 {
+    width: 12px;
+    border-radius: 6px;
+  }
+  .slide1 {
+    width: 28px;
+    border-radius: 10px;
+  }
+  .slide {
+    border-width: 2px;
+    border-radius: 14px;
+  }
+  .slideOn {
+    flex: 1;
+    width: auto;
+    box-shadow: 6px 6px 0 var(--vt-lime);
+  }
+  .caption {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+  .tag {
+    padding: 4px 8px;
+    border-width: 1.5px;
+  }
+  .cascadeDesc,
+  .othersIntro {
+    max-width: none;
+  }
+  .text.about,
+  .text.about:last-child {
+    margin: 18px 4cqw 36px;
+    padding: 0 0 0 14px;
+    border-left-width: 3px;
+  }
+  .frieze {
+    margin-top: 28px;
+    padding-left: 44px;
+  }
+  .friezeBar {
+    right: auto;
+    bottom: 0;
+    width: 22px;
+    height: auto;
+  }
+  .friezeGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .step {
+    padding: 0;
+    gap: 8px;
+  }
+  .step::before {
+    display: none;
+  }
+  .stepDot {
+    left: -39px;
+    top: 2px;
+    width: 12px;
+    height: 12px;
+  }
+  .pill {
+    gap: 4px;
+  }
+  .pill .kicker {
+    letter-spacing: 0.04em;
+  }
+}

@@ -32,13 +32,14 @@ npm run lint
 | `/jeu` | 04 · Lobby (HUD) |
 | `/jeu/talents` · `/jeu/personnage` · `/jeu/carte` · `/jeu/faits-d-armes` | 05–08, par-dessus le lobby |
 | `/version-texte` | Version texte, sans jeu ni animation |
+| `/vitrine` | Vitrine « ton sur ton » : portfolio une page (réalisations, offres, méthode, contact) |
 
 Raccourcis en jeu : **P** Personnage · **R** Réputation · **T** Talents · **F** Faits d'armes · **L** Lettres · **I** Inventaire · **O** Options · **Échap** fermer.
 Origines et Objectifs (les deux autres O) s'ouvrent au clic ou au clavier (Tab).
 
 ## Où modifier quoi
 
-- **Contenus** : `src/data/*.ts` (aucun texte en dur dans les composants). Les `[X]` sont à remplir.
+- **Contenus** : `src/data/*.ts` (vitrine : `src/data/vitrine.ts`) (aucun texte en dur dans les composants). Les `[X]` sont à remplir.
 - **Charte** : `src/styles/tokens.css` (couleurs, typos, rayons, ombres, mouvement).
 - **Visuels et sons** : `src/data/assets.ts` + `public/assets/README.md`.
 - **Découpes** (parchemin déchiré, rubans…) : `src/styles/shapes.css`.

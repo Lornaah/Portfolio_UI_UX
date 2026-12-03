@@ -76,6 +76,29 @@ export const images: Record<string, AssetEntry> = {
   'spell.gem.inventaire': { label: 'Gemme I · Inventaire' },
   'spell.gem.options': { label: 'Gemme O · Options' },
 
+  // Vitrine « ton sur ton » (/vitrine) : captures des réalisations
+  'vitrine.grain': { label: 'Grain papier (texture en multiplication)', src: '/assets/images/vitrine/grain.png' },
+  'vitrine.hero.desktop': { label: 'Capture provisoire' },
+  'vitrine.hero.mobile-a': { label: 'Capture provisoire' },
+  'vitrine.hero.mobile-b': { label: 'Capture provisoire' },
+  'vitrine.pilates.desktop': { label: 'Capture provisoire' },
+  'vitrine.pilates.mobile': { label: 'Capture provisoire' },
+  'vitrine.autour.desktop': {
+    label: 'Capture provisoire',
+    src: '/assets/images/vitrine/autour-prestations.png',
+    alt: 'Page Prestations du site AuTour de mon chien : le bilan comportemental',
+  },
+  'vitrine.autour.mobile': {
+    label: 'Capture provisoire',
+    src: '/assets/images/vitrine/autour-mobile.png',
+    alt: 'Accueil du site AuTour de mon chien sur téléphone',
+  },
+  'vitrine.laeti.desktop': { label: 'Capture provisoire' },
+  'vitrine.laeti.mobile-a': { label: 'Capture provisoire' },
+  'vitrine.laeti.mobile-b': { label: 'Capture provisoire' },
+  'vitrine.sismage.desktop': { label: 'Capture provisoire' },
+  'vitrine.sismage.detail': { label: 'Capture provisoire' },
+
   // 05 · Talents
   'talents.background': { label: 'Fond du grimoire' },
   'talents.page': { label: 'Page de grimoire' },
