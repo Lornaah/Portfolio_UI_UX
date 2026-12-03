@@ -88,7 +88,7 @@ Captures encadrées (navigateur ou téléphone) ; sans `src`, elles affichent «
 | `vitrine.hero.desktop` · `vitrine.hero.mobile-a` · `vitrine.hero.mobile-b` | Captures de l'en-tête |
 | `vitrine.pilates.desktop` · `vitrine.pilates.mobile` | MT Pilates |
 | `vitrine.autour.desktop` · `vitrine.autour.mobile` | AuTour de mon chien (fournies) |
-| `vitrine.laeti.desktop` · `vitrine.laeti.mobile-a` · `vitrine.laeti.mobile-b` | Laeti |
+| `vitrine.laeti.desktop` · `vitrine.laeti.mobile` | Laeti |
 | `vitrine.sismage.desktop` · `vitrine.sismage.detail` | Sismage |
 | `vitrine.other.<id>` | Carte du carrousel « Autres projets » (`src/data/vitrine.ts`) |
 

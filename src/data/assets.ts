@@ -94,8 +94,7 @@ export const images: Record<string, AssetEntry> = {
     alt: 'Accueil du site AuTour de mon chien sur téléphone',
   },
   'vitrine.laeti.desktop': { label: 'Capture provisoire' },
-  'vitrine.laeti.mobile-a': { label: 'Capture provisoire' },
-  'vitrine.laeti.mobile-b': { label: 'Capture provisoire' },
+  'vitrine.laeti.mobile': { label: 'Capture provisoire' },
   'vitrine.sismage.desktop': { label: 'Capture provisoire' },
   'vitrine.sismage.detail': { label: 'Capture provisoire' },
 

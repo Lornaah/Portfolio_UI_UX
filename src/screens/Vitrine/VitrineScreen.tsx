@@ -216,28 +216,29 @@ export function VitrineScreen() {
 
           {/* ── 03 · Laeti ── */}
           <section className={styles.block} aria-label={laeti.name}>
-            <div className={styles.art} style={{ height: '141cqw' }}>
-              <Tab label={laeti.tab} side="right" top={60} />
-              <h2 className={styles.abs} aria-label={laeti.name} style={at(4, 59, 92)}>
-                <FitText height={261} y={261} size={348}>LAETI</FitText>
-              </h2>
-              <div className={styles.motif} aria-hidden="true" style={at(4, 9, 15, 18.75)}>
+            {/* Navigateur et téléphone côte à côte (bandeau de prestation posé sur le navigateur),
+                puis le titre en pleine largeur, texte et témoignage en deux colonnes. */}
+            <div className={cx(styles.art, styles.laetiArt)} style={{ height: '112cqw' }}>
+              <Tab label={laeti.tab} side="right" top={22} />
+              <div className={styles.motif} aria-hidden="true" style={at(56, 41, 16, 20)}>
                 <svg viewBox="0 0 48 60" preserveAspectRatio="xMinYMin slice">
                   <rect width="48" height="60" fill="url(#vt-crosses)" />
                 </svg>
               </div>
-              <Shot asset="vitrine.laeti.desktop" browser style={at(23, 9, 72, 47, rot(-3, 2))} />
-              <Shot asset="vitrine.laeti.mobile-a" style={at(36, 78, 24, 50.6, rot(-7, 3))} />
-              <Shot asset="vitrine.laeti.mobile-b" style={at(66, 77, 24, 50.6, rot(8, 3))} />
-              <div className={styles.abs} aria-hidden="true" style={at(4, 86, 29)}>
+              <Shot asset="vitrine.laeti.desktop" browser style={at(4, 9, 60, 40, rot(-3, 2))} />
+              <Shot asset="vitrine.laeti.mobile" style={at(68, 10, 22.5, 47.4, rot(6, 3))} />
+              <ServiceBand p={laeti} style={at(8, 45, 40)} height={79} y={77} size={101} accent="M434 -5L455 -21L470 -21L453 -5Z" />
+              <h2 className={styles.abs} aria-label={laeti.name} style={at(4, 60, 92)}>
+                <FitText height={261} y={261} size={348}>LAETI</FitText>
+              </h2>
+              <div className={styles.abs} aria-hidden="true" style={at(4, 87, 46)}>
                 <FitText height={76} y={75} size={97} extra={<path d="M350 -5L369 -20L384 -20L368 -5Z" />}>
                   BEAUTE DES MAINS
                 </FitText>
               </div>
-              <ServiceBand p={laeti} style={at(4, 112, 40)} height={79} y={77} size={101} accent="M434 -5L455 -21L470 -21L453 -5Z" />
             </div>
-            <ProjectText p={laeti} style={at(4, 92, 27, undefined, { zIndex: 4 })} />
-            <Quote p={laeti} style={at(4, 121.2, 28)} />
+            <ProjectText p={laeti} style={at(4, 96, 44)} />
+            <Quote p={laeti} right style={at(56, 96.5, 40)} />
           </section>
 
           {/* ── 04 · Sismage ── */}

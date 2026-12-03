@@ -634,6 +634,9 @@
   .heroArt {
     height: 173.5cqw !important;
   }
+  .laetiArt {
+    height: 93cqw !important;
+  }
   .text.heroText {
     position: absolute !important;
     left: 4cqw !important;
