@@ -158,7 +158,6 @@ export function VitrineScreen() {
   const grain = getImage('vitrine.grain').src;
   const pageRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const heroArtRef = useRef<HTMLDivElement>(null);
   const friezeRef = useRef<HTMLDivElement>(null);
   const motionState = useVitrineMotionState(rootRef);
   useHashLanding();
@@ -168,9 +167,9 @@ export function VitrineScreen() {
 
   // Main de l'en-tête : navigateur, puis les deux téléphones (le second part à l'opposé)
   const hand: HandCard[] = [
-    { shot: { asset: 'vitrine.hero.desktop', browser: true, className: styles.heroDeco, style: at(4, 73, 54, 37, rot(-3, 2)) }, spin: 1.2, shift: 0.6 },
-    { shot: { asset: 'vitrine.hero.mobile-a', className: styles.heroDeco, style: at(61, 60, 28, 59, rot(8, 3)) }, spin: 2.5, shift: 1, tap: true },
-    { shot: { asset: 'vitrine.hero.mobile-b', className: styles.heroDeco, style: at(34, 54, 29.5, 62.3, rot(-3, 6)) }, spin: -3, shift: -1.2, tap: true },
+    { shot: { asset: 'vitrine.hero.desktop', browser: true, className: styles.heroDeco, style: at(4, 73, 54, 37, rot(-3, 2)) } },
+    { shot: { asset: 'vitrine.hero.mobile-a', className: styles.heroDeco, style: at(61, 60, 28, 59, rot(8, 3)) }, tap: true },
+    { shot: { asset: 'vitrine.hero.mobile-b', className: styles.heroDeco, style: at(34, 54, 29.5, 62.3, rot(-3, 6)) }, tap: true },
   ];
 
   return (
@@ -182,7 +181,7 @@ export function VitrineScreen() {
         <div className={styles.root} ref={rootRef}>
           {/* ── En-tête ── */}
           <header className={styles.block} id="top">
-            <div className={cx(styles.art, styles.heroArt)} style={{ height: '141.5cqw' }} ref={heroArtRef}>
+            <div className={cx(styles.art, styles.heroArt)} style={{ height: '141.5cqw' }}>
               <nav className={cx(styles.abs, styles.kicker, styles.row)} style={{ left: '4cqw', right: '4cqw', top: '2.2cqw' }}>
                 <span className={styles.navLong}>{nav.kicker}</span>
                 <span className={styles.navShort}>{nav.kickerShort}</span>
@@ -198,7 +197,7 @@ export function VitrineScreen() {
               <Pill words={hero.traits} top={28} className={styles.heroPill} />
               <WaveMotif wave={headerWave} fill="ink" className={styles.heroDeco} style={at(4, 59, 34, 24, { borderRadius: '3cqw' })} />
               <div className={cx(styles.motif, styles.checker, styles.heroDeco)} aria-hidden="true" style={at(74, 74, 22, 34)} data-anim="pop" />
-              <HeroHand cards={hand} artRef={heroArtRef} />
+              <HeroHand cards={hand} />
               <div className={cx(styles.band, styles.heroDeco)} aria-hidden="true" style={{ top: '114cqw', zIndex: 7, padding: '3.6cqw 3cqw 2.2cqw' }}>
                 <FitText height={161} y={158} size={210}>{hero.lastName}</FitText>
               </div>

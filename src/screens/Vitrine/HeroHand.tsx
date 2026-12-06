@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { RefObject } from 'react';
-import { animate, motion, useMotionValue, useSpring, useTransform } from 'motion/react';
+import { animate, motion, useMotionValue } from 'motion/react';
 import type { MotionValue } from 'motion/react';
 import { Shot } from './Shot';
 import type { ShotProps } from './Shot';
@@ -9,15 +8,10 @@ import styles from './Vitrine.module.css';
 
 export interface HandCard {
   shot: ShotProps;
-  /** Ouverture de l'éventail : rotation (°) et décalage (cqw) aux bords de l'en-tête. */
-  spin: number;
-  shift: number;
   /** Téléphone : un tap le ramène devant (pointeur grossier). */
   tap?: boolean;
 }
 
-/** Ressort de l'éventail : des cartes un peu lourdes. */
-const FAN_SPRING = { stiffness: 170, damping: 20, mass: 1.2 };
 /** Battage : arc de 380 ms, la carte passe devant à mi-course. */
 const SHUFFLE = { duration: 0.38, times: [0, 0.5, 1], ease: [0.3, 0, 0.2, 1] as const };
 const SHUFFLE_SWAP_MS = 190;
@@ -25,67 +19,14 @@ const SHUFFLE_SHIFT = 0.06; // part de la largeur de l'en-tête
 const SHUFFLE_SPIN = 6;
 
 /**
- * Les trois captures de l'en-tête tenues comme une main de cartes. Souris : elles
- * s'ouvrent en éventail selon la position du pointeur (le téléphone de devant part à
- * l'opposé) et l'ombre imprimée suit la lumière. Doigt : un tap sur un téléphone le bat
- * et le ramène devant. Mouvement réduit : simples captures, aucun écouteur.
+ * Les trois captures de l'en-tête tenues comme une main de cartes. Une fois posées, elles
+ * restent immobiles : rien ne bouge au survol. Doigt : un tap sur un téléphone le bat et
+ * le ramène devant. Souris ou mouvement réduit : simples captures, aucun écouteur.
  */
-export function HeroHand({ cards, artRef }: { cards: HandCard[]; artRef: RefObject<HTMLDivElement | null> }) {
+export function HeroHand({ cards }: { cards: HandCard[] }) {
   const { motionOk, fine } = useVitrineMotion();
-  if (!motionOk) return cards.map(({ shot }) => <Shot key={shot.asset} {...shot} />);
-  return fine ? <Fan cards={cards} artRef={artRef} /> : <Shuffle cards={cards} />;
-}
-
-function Fan({ cards, artRef }: { cards: HandCard[]; artRef: RefObject<HTMLDivElement | null> }) {
-  const pointer = useMotionValue(0);
-  const spread = useSpring(pointer, FAN_SPRING);
-
-  useEffect(() => {
-    const art = artRef.current;
-    if (!art) return;
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      const r = art.getBoundingClientRect();
-      pointer.set(Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)));
-    };
-    const onLeave = () => pointer.set(0);
-    art.addEventListener('pointermove', onMove);
-    art.addEventListener('pointerleave', onLeave);
-    return () => {
-      art.removeEventListener('pointermove', onMove);
-      art.removeEventListener('pointerleave', onLeave);
-    };
-  }, [artRef, pointer]);
-
-  return cards.map((card) => <FanCard key={card.shot.asset} card={card} spread={spread} />);
-}
-
-function FanCard({ card: { shot, spin, shift }, spread }: { card: HandCard; spread: MotionValue<number> }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const rotate = useTransform(spread, [-1, 1], [-spin, spin]);
-  const x = useTransform(spread, (v) => `${v * shift}cqw`);
-
-  // L'ombre imprimée suit la lumière (variable CSS posée sur la figure, sans rendu React)
-  useEffect(() => {
-    const figure = ref.current?.parentElement;
-    if (!figure) return;
-    const off = spread.on('change', (v) => figure.style.setProperty('--sx', `${(-v * 0.4).toFixed(3)}cqw`));
-    return () => {
-      off();
-      figure.style.removeProperty('--sx');
-    };
-  }, [spread]);
-
-  return (
-    <Shot
-      {...shot}
-      inner={(content) => (
-        <motion.div ref={ref} className={styles.shotInner} style={{ x, rotate }}>
-          {content}
-        </motion.div>
-      )}
-    />
-  );
+  if (!motionOk || fine) return cards.map(({ shot }) => <Shot key={shot.asset} {...shot} />);
+  return <Shuffle cards={cards} />;
 }
 
 function Shuffle({ cards }: { cards: HandCard[] }) {
