@@ -1473,7 +1473,7 @@
  * (useShotReveal, rang exposé en --stagger) :
  *  shot   : mockup épinglé. Il glisse depuis son côté sans dépasser sa place (translate),
  *           pivote sur sa punaise un peu au-delà puis revient (rotate, ressort --ease-pin) ;
- *           posé (data-settled), il est pressé une fois et son ombre citron s'imprime.
+ *           posé (data-settled), il ne bouge plus et son ombre citron s’imprime.
  *  print  : carte (offres) qui ne bouge pas : seule son ombre s'imprime, sa punaise (pop) arrive ;
  *  frame  : carrousel qui ne bouge pas : seules ses images se posent dans leurs cadres ;
  *  rise   : objet qui monte et se redresse ;
@@ -1570,14 +1570,7 @@
   --o: 0px;
 }
 
-/* Posé : pression de la punaise, puis l'ombre claque 70 ms après (sérigraphie décalée) */
-@keyframes vt-press {
-  50% { scale: 0.985; }
-}
-.root[data-reveal] [data-anim='shot'][data-settled] {
-  transition: scale 0.3s var(--ease-out);
-  animation: vt-press 140ms ease-out;
-}
+/* Posé : le mockup ne bouge plus ; seule l'ombre s'imprime, 70 ms après (sérigraphie décalée) */
 @container (min-width: 640px) and (max-width: 1023px) {
   .root[data-reveal] [data-anim='shot'] {
     --travel: 55cqw;
@@ -1703,10 +1696,6 @@
   transition: scale var(--ease-paper-dur) var(--ease-paper) 450ms;
 }
 
-/* Une fois posés, les mockups de l'en-tête marquent la pression de la punaise, puis restent immobiles */
-.root[data-reveal] .heroArt [data-anim='shot'][data-settled] {
-  animation: vt-press 140ms ease-out;
-}
 /* Aucun effet au survol : le mockup ne bouge que si on l'attrape.
    Décroché (DraggableShot) : il passe devant, l'ombre s'allonge. */
 @media (hover: hover) and (pointer: fine) {
